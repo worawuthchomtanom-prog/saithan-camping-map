@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>สายธารเพื่อนผึ้งแคมป์ - ระบบเช็กและจองล็อคกางเต็นท์</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f4f7f2;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="text-slate-800 pb-24 select-none">
+
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 shrink-0 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-xl shadow-inner">
+          🐝
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="font-bold text-sm sm:text-base text-emerald-950 leading-tight">สายธารเพื่อนผึ้งแคมป์</h1>
+            <span id="syncBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 inline-flex items-center gap-1 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> กำลังเชื่อม...
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 truncate">📍 อ.สวนผึ้ง จ.ราชบุรี • 41 ล็อค</p>
+        </div>
+      </div>
+
+      <button type="button" id="adminToggleBtn" onclick="handleAdminButtonClick()" class="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 active:scale-95">
+        <span id="adminLockIcon">🔒</span>
+        <span id="adminBtnText">แอดมิน</span>
+      </button>
+    </div>
+
+    <div class="max-w-md mx-auto mt-3 flex items-center gap-1.5">
+      <div id="quickDates" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      <label class="relative shrink-0 w-10 h-11 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 cursor-pointer active:scale-95">
+        📅
+        <input type="date" id="customDateInput" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" onchange="selectCustomDate(this.value)" />
+      </label>
+    </div>
+
+    <div class="max-w-md mx-auto mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-3">
+        <span class="flex items-center gap-1 font-medium text-emerald-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+          ว่าง: <strong id="availCount">41</strong> ล็อค
+        </span>
+        <span class="flex items-center gap-1 font-medium text-rose-600">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+          จองแล้ว: <strong id="bookedCount">0</strong> ล็อค
+        </span>
+      </div>
+      <span id="modeHintText" class="text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md shrink-0">
+        แตะล็อคสีเขียวเพื่อจอง
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-3 pt-3 space-y-3">
+
+    <div id="adminBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
+      <div class="text-xs text-amber-900">
+        <p class="font-bold flex items-center gap-1">🛠️ โหมดแอดมินเปิดใช้งานอยู่</p>
+        <p class="text-[11px] text-amber-700">แตะที่ช่องล็อคเพื่อบันทึกการจอง หรือแก้ไข/ยกเลิกได้ทันที</p>
+      </div>
+      <button type="button" onclick="openPinSettingsModal()" class="shrink-0 text-[11px] font-semibold bg-white border border-amber-300 text-amber-800 px-2.5 py-1.5 rounded-lg shadow-sm active:scale-95">
+        เปลี่ยนรหัส PIN
+      </button>
+    </div>
+
+    <div class="bg-[#64a844] rounded-3xl p-3 shadow-md border-4 border-[#539136] space-y-3 relative overflow-hidden">
+      
+      <!-- Top Row: Parking, Check-in/Restroom, and Pine Zone (Ps1-Ps5: 3 top + 2 bottom) -->
+      <div class="grid grid-cols-12 gap-2 items-stretch">
+        <div class="col-span-4 flex flex-col gap-1.5">
+          <button type="button" onclick="openSpotInfoModal('parking')" class="flex-1 bg-slate-700/90 hover:bg-slate-700 text-white rounded-2xl p-2 flex flex-col items-center justify-center text-center border border-slate-500/50 active:scale-95 transition">
+            <span class="text-base mb-0.5">🚐</span>
+            <span class="text-[11px] font-bold">ลานจอดรถ</span>
+            <span class="text-[8.5px] text-slate-300 leading-tight mt-0.5">จอดรถสะดวก ใกล้โซน B</span>
+          </button>
+          <button type="button" onclick="openSpotInfoModal('checkin')" class="bg-[#fdf6e7] hover:bg-amber-50 rounded-xl p-1.5 text-center border border-amber-200 shadow-sm active:scale-95 transition">
+            <div class="text-xs">🏠</div>
+            <div class="text-[9px] font-bold text-amber-900 leading-tight">บ้านพัก / เช็กอิน</div>
+          </button>
+          <button type="button" onclick="openSpotInfoModal('restroom')" class="bg-white hover:bg-slate-50 rounded-xl p-1.5 text-center border border-slate-200 shadow-sm active:scale-95 transition">
+            <div class="text-xs">🚻</div>
+            <div class="text-[9px] font-bold text-slate-700 leading-tight">ห้องน้ำ ชาย/หญิง</div>
+          </button>
+        </div>
+
+        <!-- Pine Zone: 5 slots (3 top row, 2 bottom row) -->
+        <div class="col-span-8 bg-[#4d8c32] rounded-2xl p-2 flex flex-col justify-between border border-emerald-300/35">
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="bg-amber-100 text-amber-900 text-[9px] font-bold px-2 py-0.5 rounded-full truncate">🐝 เพื่อนผึ้งแคมป์ • 🌲 โซนต้นสน</span>
+            <span class="text-[9px] bg-black/20 text-white px-1.5 py-0.5 rounded shrink-0">5 ล็อค</span>
+          </div>
+
+          <div class="space-y-1.5 my-auto">
+            <!-- Top Row: 3 slots -->
+            <div id="zone-Ps-top" class="grid grid-cols-3 gap-1.5"></div>
+            <!-- Bottom Row: 2 slots -->
+            <div id="zone-Ps-bottom" class="grid grid-cols-2 gap-1.5 w-2/3 mx-auto"></div>
+          </div>
+
+          <div class="mt-1.5 text-center">
+            <span class="text-[9px] text-emerald-100 bg-black/15 px-2 py-0.5 rounded-full inline-block">
+              🌲 ลานร่มรื่นทั้งวัน ต้นไม้เยอะ
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone B: Lawn (15 slots) -->
+      <div class="bg-[#569838] rounded-2xl p-2.5 border border-white/25">
+        <div class="flex items-center justify-between gap-1 mb-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm">🌱</span>
+            <h2 class="text-xs font-bold text-white truncate">โซน B สนามหญ้า</h2>
+            <span class="text-[10px] bg-black/20 text-white px-1.5 py-0.5 rounded-md shrink-0">15 ล็อค</span>
+          </div>
+          <span class="text-[10px] bg-white/90 text-emerald-900 font-semibold px-2 py-0.5 rounded-md shrink-0">ลานหญ้ากว้าง ใกล้ห้องน้ำ</span>
+        </div>
+        <div id="zone-Bg" class="grid grid-cols-5 gap-1.5"></div>
+      </div>
+
+      <!-- Zone A: Chamchuri Tree (12 slots) -->
+      <div class="bg-[#569838] rounded-2xl p-2.5 border border-white/25">
+        <div class="flex items-center justify-between gap-1 mb-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm">🌳</span>
+            <h2 class="text-xs font-bold text-white truncate">โซน A จามจุรี</h2>
+            <span class="text-[10px] bg-black/20 text-white px-1.5 py-0.5 rounded-md shrink-0">12 ล็อค</span>
+          </div>
+          <span class="text-[10px] bg-[#fdf6e7] text-amber-900 font-semibold px-2 py-0.5 rounded-md shrink-0">ร่มรื่นใต้ต้นจามจุรีใหญ่</span>
+        </div>
+        <div id="zone-Aj" class="grid grid-cols-6 gap-1.5"></div>
+      </div>
+
+      <!-- Bottom Riverside Zones: Br (5) & Ar (4) -->
+      <div class="grid grid-cols-12 gap-2">
+        <div class="col-span-7 bg-[#569838] rounded-2xl p-2 border border-white/25">
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <h2 class="text-[11px] font-bold text-white truncate">🌊 โซน B ริมน้ำ</h2>
+            <span class="text-[9px] bg-black/20 text-white px-1.5 py-0.5 rounded shrink-0">5 ล็อค</span>
+          </div>
+          <div id="zone-Br" class="grid grid-cols-5 gap-1"></div>
+        </div>
+
+        <div class="col-span-5 bg-[#569838] rounded-2xl p-2 border border-white/25">
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <h2 class="text-[11px] font-bold text-white truncate">🌊 โซน A ริมน้ำ</h2>
+            <span class="text-[9px] bg-black/20 text-white px-1.5 py-0.5 rounded shrink-0">4 ล็อค</span>
+          </div>
+          <div id="zone-Ar" class="grid grid-cols-4 gap-1"></div>
+        </div>
+      </div>
+
+      <!-- Phachi River Banner -->
+      <button type="button" onclick="openSpotInfoModal('river')" class="w-full bg-gradient-to-r from-sky-500 via-blue-500 to-sky-500 hover:brightness-105 rounded-2xl py-2.5 px-4 text-center text-white shadow-inner border border-sky-300/50 active:scale-[0.99] transition">
+        <div class="text-sm font-bold tracking-wide flex items-center justify-center gap-2">
+          <span>〰️</span> แม่น้ำภาชี <span>〰️</span>
+        </div>
+        <p class="text-[10px] text-sky-100">เล่นน้ำได้ น้ำใสไหลเย็นตลอดปี (แตะดูรายละเอียด)</p>
+      </button>
+    </div>
+
+    <div id="adminBookingListSection" class="hidden bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-800">📋 รายชื่อผู้จองวันที่ <span id="listDateLabel" class="text-emerald-700"></span></h3>
+        <span id="listCountBadge" class="text-[11px] font-semibold bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full">0 รายการ</span>
+      </div>
+      <div id="adminBookingList" class="divide-y divide-slate-100 text-xs">
+        <p class="text-slate-400 text-center py-4">ยังไม่มีรายการจองในวันนี้</p>
+      </div>
+    </div>
+
+  </main>
+
+  <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3">
+    <div class="max-w-md mx-auto flex items-center gap-2">
+      <button type="button" onclick="copyShareLink()" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+        🔗 แชร์ลิงก์ให้ลูกค้า
+      </button>
+      <button type="button" onclick="copyDailySummary()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95">
+        📋 คัดลอกสรุปสถานะประจำวัน
+      </button>
+    </div>
+  </div>
+
+  <!-- Slot Action Modal -->
+  <div id="slotModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl animate-pop space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-xl font-bold text-slate-900">ล็อค <span id="modalSlotCode" class="text-emerald-700"></span></h3>
+            <span id="modalStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ว่าง (พร้อมให้บริการ)</span>
+          </div>
+          <p id="modalZoneText" class="text-xs font-semibold text-emerald-700 mt-0.5">โซน</p>
+        </div>
+        <button type="button" onclick="closeModal('slotModal')" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- Customer View Content -->
+      <div id="customerModalBody" class="space-y-3">
+        <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2">
+          <div class="flex items-center gap-2 text-xs text-slate-700">
+            <span>📅</span>
+            <span>วันที่เข้าพัก: <strong id="modalDateText" class="text-slate-900"></strong></span>
+          </div>
+          <div class="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
+            <span class="mt-0.5">🌿</span>
+            <p id="modalSpotGuideText">รายละเอียดจุดกางเต็นท์</p>
+          </div>
+        </div>
+
+        <div id="customerAvailBox" class="space-y-2.5">
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
+            <p class="text-[11px] font-semibold text-emerald-800">ข้อความสำหรับส่งแชทเพจ:</p>
+            <div id="previewBookingMessage" class="bg-white border border-emerald-200/80 rounded-xl p-2.5 text-xs text-slate-700 leading-relaxed italic">
+              "สวัสดีครับ สนใจจองล็อค..."
+            </div>
+          </div>
+          <button type="button" onclick="copyCustomerBookingText()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-1.5">
+            📋 คัดลอกข้อความจองส่งแชทเพจ
+          </button>
+        </div>
+
+        <div id="customerBookedBox" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center space-y-1">
+          <div class="text-2xl">🔴</div>
+          <p class="text-sm font-bold text-rose-800">ล็อคนี้มีผู้จองเต็มแล้วในวันที่เลือก</p>
+          <p class="text-xs text-rose-600">กรุณาเลือกล็อคสีเขียวช่องอื่นที่ยังว่างอยู่ หรือเปลี่ยนวันที่เข้าพักครับ</p>
+        </div>
+      </div>
+
+      <!-- Admin Form Content -->
+      <div id="adminModalBody" class="hidden space-y-3">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 flex items-start gap-2">
+          <span>🌿</span>
+          <p id="adminSpotGuideText"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้จอง / ชื่อเฟซบุ๊ก *</label>
+          <input type="text" id="inputGuestName" placeholder="เช่น คุณเอ (2 เต็นท์)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทรติดต่อ</label>
+            <input type="tel" id="inputGuestPhone" placeholder="08x-xxx-xxxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">จำนวนคน / เต็นท์</label>
+            <input type="text" id="inputGuestPax" placeholder="เช่น 2 คน 1 เต็นท์" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุเพิ่มเติม</label>
+          <input type="text" id="inputGuestNote" placeholder="เช่น มัดจำแล้ว 500.- / นำสัตว์เลี้ยงมาด้วย" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" id="btnCancelBooking" onclick="cancelBooking()" class="hidden flex-1 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs hover:bg-rose-200 active:scale-95">
+            🗑️ ยกเลิกการจอง (คืนล็อคว่าง)
+          </button>
+          <button type="button" onclick="saveBooking()" class="flex-1 py-3 rounded-xl bg-emerald-700 text-white font-bold text-sm hover:bg-emerald-800 shadow-md active:scale-95">
+            💾 บันทึกการจอง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spot Info Modal -->
+  <div id="spotInfoModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl animate-pop space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="spotInfoIcon" class="text-2xl bg-emerald-50 w-11 h-11 rounded-2xl flex items-center justify-center border border-emerald-100">ℹ️</span>
+          <div>
+            <h3 id="spotInfoTitle" class="text-base font-bold text-slate-900">ข้อมูลจุด</h3>
+            <p id="spotInfoSub" class="text-xs text-emerald-700 font-medium">สายธารเพื่อนผึ้งแคมป์</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('spotInfoModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p id="spotInfoDesc" class="text-xs text-slate-700 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5"></p>
+      <button type="button" onclick="closeModal('spotInfoModal')" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs active:scale-95">
+        เข้าใจแล้ว
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl animate-pop text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 text-2xl flex items-center justify-center mx-auto">🔐</div>
+      <div>
+        <h3 class="text-base font-bold text-slate-900">เข้าสู่โหมดแอดมิน</h3>
+        <p class="text-xs text-slate-500 mt-0.5">กรอกรหัส PIN 4 หลักเพื่อจัดการการจอง</p>
+      </div>
+      <input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="••••" class="w-36 mx-auto text-center text-2xl tracking-[0.5em] font-bold py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-600 focus:outline-none" onkeyup="if(this.value.length===4) verifyPin()" />
+      <p id="pinError" class="hidden text-xs text-rose-600 font-medium">รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('pinModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">ยกเลิก</button>
+        <button type="button" onclick="verifyPin()" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change PIN Modal -->
+  <div id="changePinModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl animate-pop text-center space-y-4">
+      <h3 class="text-base font-bold text-slate-900">เปลี่ยนรหัส PIN แอดมิน</h3>
+      <p class="text-xs text-slate-500">ตั้งรหัสตัวเลข 4 หลักใหม่ (ซิงค์ใช้งานทุกเครื่อง)</p>
+      <input type="text" inputmode="numeric" maxlength="4" id="newPinInput" placeholder="รหัสใหม่ 4 หลัก" class="w-40 mx-auto text-center text-xl tracking-[0.3em] font-bold py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-600 focus:outline-none" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('changePinModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">ยกเลิก</button>
+        <button type="button" onclick="saveNewPin()" class="flex-1 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">บันทึกรหัสใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    ข้อความแจ้งเตือน
+  </div>
+
+  <!-- Core UI Logic -->
+  <script>
+    const TOTAL_SLOTS = 41;
+
+    const ZONES = {
+      Ps: {
+        name: "โซนต้นสน",
+        count: 5,
+        defaultGuide: "ลานร่มรื่นทั้งวัน ต้นไม้เยอะ ให้บรรยากาศเย็นสบายเป็นธรรมชาติ เหมาะกับการพักผ่อนแบบร่มรื่น"
+      },
+      Bg: {
+        name: "โซน B สนามหญ้า",
+        count: 15,
+        defaultGuide: "ลานหญ้ากว้าง โปร่งโล่ง เดินทางสะดวก ใกล้ลานจอดรถและห้องน้ำ เหมาะสำหรับครอบครัวหรือกลุ่มเพื่อนที่ต้องการพื้นที่กางเต็นท์สบายๆ"
+      },
+      Aj: {
+        name: "โซน A จามจุรี",
+        count: 12,
+        defaultGuide: "ร่มรื่นใต้ร่มเงาต้นจามจุรีใหญ่ อากาศเย็นสบายตลอดวัน บรรยากาศร่มเย็นเป็นธรรมชาติ เหมาะกับการพักผ่อนชิลๆ"
+      },
+      Br: {
+        name: "โซน B ริมน้ำ",
+        count: 5,
+        defaultGuide: "ติดริมแม่น้ำภาชี บรรยากาศเงียบสงบ เป็นส่วนตัว สามารถเดินลงเล่นน้ำหน้าเต็นท์ได้ทันที"
+      },
+      Ar: {
+        name: "โซน A ริมน้ำ",
+        count: 4,
+        defaultGuide: "โซนริมแม่น้ำภาชี วิวสวย ลมพัดเย็นสบาย รับบรรยากาศริมน้ำใกล้ชิดธรรมชาติ"
+      }
+    };
+
+    const SLOT_SPECIFIC_GUIDES = {
+      Ps1: "โซนต้นสนแถวบน ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศเย็นสบายเป็นส่วนตัว",
+      Ps2: "โซนต้นสนแถวบน ลานร่มรื่นทั้งวัน ต้นไม้เยอะ อากาศถ่ายเทดีเหมาะแก่การพักผ่อน",
+      Ps3: "โซนต้นสนแถวบน ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศร่มเย็นตลอดวัน",
+      Ps4: "โซนต้นสนแถวล่าง ลานร่มรื่นทั้งวัน ต้นไม้เยอะ ใกล้แนวทางเชื่อมลาน",
+      Ps5: "โซนต้นสนแถวล่าง ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศสงบเป็นธรรมชาติ",
+      Br1: "จุดเริ่มต้นของโซน B ริมน้ำ ใกล้ทางเชื่อมลานสนามหญ้า เดินลงเล่นน้ำริมแม่น้ำภาชีได้สะดวก",
+      Br3: "จุดกึ่งกลางโซน B ริมน้ำ วิวแม่น้ำภาชีเปิดโล่ง ลมเย็น บรรยากาศผ่อนคลายเหมาะแก่การนั่งพักหน้าเต็นท์",
+      Br5: "ติดริมแม่น้ำภาชี บรรยากาศเงียบสงบ เป็นส่วนตัว สามารถเดินลงเล่นน้ำหน้าเต็นท์ได้ทันที",
+      Ar1: "โซน A ริมน้ำฝั่งต้นสาย วิวแม่น้ำภาชีร่มรื่น อากาศสดชื่น เหมาะสำหรับผู้ที่ชอบบรรยากาศริมน้ำ",
+      Ar4: "โซน A ริมน้ำ บรรยากาศเย็นสบาย ใกล้สายน้ำภาชี สามารถสัมผัสลมน้ำและวิวธรรมชาติได้เต็มที่",
+      Bg1: "ล็อคโซน B สนามหญ้า ใกล้จุดจอดรถ ขนสัมภาระเข้าจุดกางเต็นท์ได้ง่ายและรวดเร็ว",
+      Bg5: "ล็อคโซน B สนามหญ้า พื้นที่โล่งสบาย ใกล้โซนห้องน้ำและจุดอำนวยความสะดวก",
+      Aj1: "ใต้ร่มไม้โซน A จามจุรี ร่มเงาดี บรรยากาศร่มรื่น เงียบสงบ เหมาะกับการพักผ่อนช่วงกลางวัน"
+    };
+
+    const SPOT_INFO = {
+      parking: {
+        icon: "🚐",
+        title: "ลานจอดรถ",
+        sub: "ใกล้โซน B สนามหญ้า",
+        desc: "พื้นที่จอดรถสะดวก ขนย้ายอุปกรณ์แคมป์ปิ้งเข้าจุดกางเต็นท์ได้ง่าย กรุณาจอดรถให้เป็นระเบียบ และงดเคลื่อนย้ายรถหลังเวลา 20:00 น. เพื่อความสงบของแขกผู้เข้าพักครับ"
+      },
+      checkin: {
+        icon: "🏠",
+        title: "บ้านพัก / จุดเช็กอิน",
+        sub: "จุดต้อนรับและติดต่อเจ้าหน้าที่",
+        desc: "จุดเช็กอิน ลงทะเบียนเข้าพัก สอบถามข้อมูลลานกางเต็นท์ แจ้งความประสงค์นำสัตว์เลี้ยงเข้าพัก และติดต่อแอดมินประจำลานได้ครับ"
+      },
+      restroom: {
+        icon: "🚻",
+        title: "ห้องน้ำ ชาย / หญิง",
+        sub: "แยกสัดส่วน สะดวกต่อผู้เข้าพักทุกโซน",
+        desc: "ห้องน้ำและห้องอาบน้ำแยกชาย-หญิง ดูแลความสะอาดสม่ำเสมอ อยู่ใกล้โซนสนามหญ้า เดินเชื่อมต่อจากโซนจามจุรีและโซนริมน้ำได้สะดวกครับ"
+      },
+      river: {
+        icon: "〰️",
+        title: "แม่น้ำภาชี",
+        sub: "น้ำใสไหลเย็นตลอดปี",
+        desc: "สายน้ำภาชีไหลผ่านหน้าลาน สามารถลงเล่นน้ำได้ตามความเหมาะสม กรุณาดูแลเด็กเล็กอย่างใกล้ชิด และรักษาความสงบช่วงเวลาพักผ่อน (งดใช้เสียงหลัง 22:00 น.) ครับ"
+      }
+    };
+
+    let selectedDate = "2026-12-05";
+    let isAdmin = false;
+    let adminPin = "1234";
+    let allBookings = {};
+    let activeSlot = null;
+
+    window.cloudSaveBooking = async (dateStr, slotCode, payload) => {
+      allBookings[dateStr] = allBookings[dateStr] || {};
+      allBookings[dateStr][slotCode] = payload;
+      renderAll();
+    };
+
+    window.cloudCancelBooking = async (dateStr, slotCode) => {
+      if (allBookings[dateStr]) {
+        delete allBookings[dateStr][slotCode];
+      }
+      renderAll();
+    };
+
+    window.cloudSavePin = async (newPin) => {
+      adminPin = newPin;
+    };
+
+    window.setBookingsFromCloud = (val) => {
+      allBookings = val || {};
+      renderAll();
+    };
+
+    window.setPinFromCloud = (val) => {
+      if (val) adminPin = String(val);
+    };
+
+    window.setSyncBadgeState = (state) => {
+      const badge = document.getElementById("syncBadge");
+      if (!badge) return;
+      if (state === "online") {
+        badge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 inline-flex items-center gap-1 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ออนไลน์`;
+      } else if (state === "error") {
+        badge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 inline-flex items-center gap-1 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> เชื่อมต่อขัดข้อง`;
+      } else {
+        badge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 inline-flex items-center gap-1 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> กำลังเชื่อม...`;
+      }
+    };
+
+    function getSlotGuide(code, prefix) {
+      return SLOT_SPECIFIC_GUIDES[code] || ZONES[prefix].defaultGuide;
+    }
+
+    function formatShortThaiDate(dateStr) {
+      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      const parts = String(dateStr || "").split("-").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return dateStr;
+      const [y, m, d] = parts;
+      const thaiYear = (y + 543) % 100;
+      return `${d} ${months[(m - 1 + 12) % 12]} ${thaiYear}`;
+    }
+
+    function formatFullThaiDate(dateStr) {
+      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      const parts = String(dateStr || "").split("-").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return dateStr;
+      const [y, m, d] = parts;
+      const weekday = getThaiWeekday(dateStr);
+      const thaiYear = y + 543;
+      return `${weekday} ${d} ${months[(m - 1 + 12) % 12]} ${thaiYear}`;
+    }
+
+    function getThaiWeekday(dateStr) {
+      const days = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+      const dt = new Date(dateStr + "T00:00:00");
+      return isNaN(dt.getTime()) ? "วัน" : days[dt.getDay()];
+    }
+
+    function createSlotButtonHtml(code, prefix, dayBookings, compact = false) {
+      const booking = dayBookings[code];
+      const isBooked = Boolean(booking);
+      return `
+        <button type="button" onclick="openSlotModal('${code}', '${prefix}')" class="rounded-xl ${compact ? "py-1.5 px-1" : "py-2 px-1"} flex flex-col items-center justify-center border-2 transition active:scale-90 shadow-xs ${
+          isBooked
+            ? "bg-rose-600 border-rose-300 text-white"
+            : "bg-emerald-500 border-emerald-200 text-white hover:bg-emerald-400"
+        }">
+          <span class="text-[9px] leading-none mb-0.5">${isBooked ? "เต็ม" : "△"}</span>
+          <span class="text-[11px] font-bold tracking-tight leading-none">${code}</span>
+        </button>
+      `;
+    }
+
+    function renderQuickDates() {
+      const container = document.getElementById("quickDates");
+      if (!container) return;
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      const presetDates = [
+        { date: todayStr, label: "วันนี้", sub: formatShortThaiDate(todayStr) },
+        { date: "2026-12-05", label: "ส.", sub: "5 ธ.ค. 69" },
+        { date: "2026-12-06", label: "อา.", sub: "6 ธ.ค. 69" },
+        { date: "2026-12-07", label: "จ.", sub: "7 ธ.ค. 69" }
+      ];
+
+      if (!presetDates.some(d => d.date === selectedDate)) {
+        presetDates.push({
+          date: selectedDate,
+          label: getThaiWeekday(selectedDate),
+          sub: formatShortThaiDate(selectedDate)
+        });
+      }
+
+      container.innerHTML = presetDates.map(item => {
+        const active = item.date === selectedDate;
+        return `
+          <button type="button" onclick="selectDate('${item.date}')" class="shrink-0 px-2.5 py-1.5 rounded-xl border text-center transition active:scale-95 ${
+            active
+              ? "bg-emerald-800 text-white border-emerald-800 shadow-xs"
+              : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+          }">
+            <div class="text-[10px] opacity-80 leading-tight">${item.label}</div>
+            <div class="text-[11px] font-bold leading-tight mt-0.5">${item.sub}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderQuickDates();
+      const dayBookings = allBookings[selectedDate] || {};
+      let bookedCount = 0;
+
+      // นับจำนวนล็อคที่ถูกจองทั้งหมดในวันนั้น
+      Object.entries(ZONES).forEach(([prefix, info]) => {
+        for (let i = 1; i <= info.count; i++) {
+          const code = `${prefix}${i}`;
+          if (dayBookings[code]) bookedCount++;
+        }
+      });
+
+      // วาดโซนต้นสน: แถวบน 3 ล็อค (Ps1-Ps3), แถวล่าง 2 ล็อค (Ps4-Ps5)
+      const psTopEl = document.getElementById("zone-Ps-top");
+      const psBottomEl = document.getElementById("zone-Ps-bottom");
+      if (psTopEl && psBottomEl) {
+        psTopEl.innerHTML = ["Ps1", "Ps2", "Ps3"].map(code => createSlotButtonHtml(code, "Ps", dayBookings, true)).join("");
+        psBottomEl.innerHTML = ["Ps4", "Ps5"].map(code => createSlotButtonHtml(code, "Ps", dayBookings, true)).join("");
+      }
+
+      // วาดโซน Bg, Aj, Br, Ar
+      ["Bg", "Aj", "Br", "Ar"].forEach(prefix => {
+        const info = ZONES[prefix];
+        const container = document.getElementById(`zone-${prefix}`);
+        if (!container) return;
+        let html = "";
+        for (let i = 1; i <= info.count; i++) {
+          const code = `${prefix}${i}`;
+          html += createSlotButtonHtml(code, prefix, dayBookings, false);
+        }
+        container.innerHTML = html;
+      });
+
+      document.getElementById("availCount").textContent = TOTAL_SLOTS - bookedCount;
+      document.getElementById("bookedCount").textContent = bookedCount;
+      renderAdminList(dayBookings);
+    }
+
+    function renderAdminList(dayBookings) {
+      const listSection = document.getElementById("adminBookingListSection");
+      if (!isAdmin) {
+        listSection.classList.add("hidden");
+        return;
+      }
+      listSection.classList.remove("hidden");
+      document.getElementById("listDateLabel").textContent = formatShortThaiDate(selectedDate);
+
+      const entries = Object.entries(dayBookings);
+      document.getElementById("listCountBadge").textContent = `${entries.length} รายการ`;
+
+      const listContainer = document.getElementById("adminBookingList");
+      if (entries.length === 0) {
+        listContainer.innerHTML = `<p class="text-slate-400 text-center py-4">ยังไม่มีรายการจองในวันนี้</p>`;
+        return;
+      }
+
+      listContainer.innerHTML = entries.map(([code, data]) => `
+        <div onclick="openSlotModal('${code}', '${code.replace(/[0-9]/g, "")}')" class="py-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-1 rounded-lg">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">${code}</span>
+              <span class="font-semibold text-slate-800">${data.name || "ไม่ระบุชื่อ"}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              ${data.pax ? `👥 ${data.pax} ` : ""}${data.phone ? `📞 ${data.phone} ` : ""}${data.note ? `• ${data.note}` : ""}
+            </p>
+          </div>
+          <span class="text-slate-400 text-xs">แก้ไข ›</span>
+        </div>
+      `).join("");
+    }
+
+    function selectDate(dateStr) {
+      selectedDate = dateStr;
+      renderAll();
+    }
+
+    function selectCustomDate(dateStr) {
+      if (dateStr) {
+        selectedDate = dateStr;
+        renderAll();
+      }
+    }
+
+    function buildCustomerBookingMessage(code, prefix, dateStr) {
+      const zoneName = ZONES[prefix].name;
+      const parts = String(dateStr || "").split("-").map(Number);
+      const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      const dateLabel = parts.length === 3 && !parts.some(isNaN)
+        ? `${parts[2]} ${months[(parts[1] - 1 + 12) % 12]} ${parts[0] + 543}`
+        : dateStr;
+      return `สวัสดีครับ สนใจจองล็อค ${code} (${zoneName}) วันที่ ${dateLabel} สายธารเพื่อนผึ้งแคมป์`;
+    }
+
+    function openSlotModal(code, prefix) {
+      activeSlot = code;
+      const dayBookings = allBookings[selectedDate] || {};
+      const booking = dayBookings[code];
+      const guideText = getSlotGuide(code, prefix);
+
+      document.getElementById("modalZoneText").textContent = ZONES[prefix].name;
+      document.getElementById("modalSlotCode").textContent = code;
+      document.getElementById("modalDateText").textContent = formatFullThaiDate(selectedDate);
+      document.getElementById("modalSpotGuideText").textContent = guideText;
+      document.getElementById("adminSpotGuideText").textContent = guideText;
+
+      const statusBadge = document.getElementById("modalStatusBadge");
+      if (booking) {
+        statusBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700";
+        statusBadge.textContent = "จองแล้ว (เต็ม)";
+      } else {
+        statusBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        statusBadge.textContent = "ว่าง (พร้อมให้บริการ)";
+      }
+
+      if (isAdmin) {
+        document.getElementById("customerModalBody").classList.add("hidden");
+        document.getElementById("adminModalBody").classList.remove("hidden");
+
+        document.getElementById("inputGuestName").value = booking?.name || "";
+        document.getElementById("inputGuestPhone").value = booking?.phone || "";
+        document.getElementById("inputGuestPax").value = booking?.pax || "";
+        document.getElementById("inputGuestNote").value = booking?.note || "";
+
+        const cancelBtn = document.getElementById("btnCancelBooking");
+        if (booking) cancelBtn.classList.remove("hidden");
+        else cancelBtn.classList.add("hidden");
+      } else {
+        document.getElementById("adminModalBody").classList.add("hidden");
+        document.getElementById("customerModalBody").classList.remove("hidden");
+
+        if (booking) {
+          document.getElementById("customerAvailBox").classList.add("hidden");
+          document.getElementById("customerBookedBox").classList.remove("hidden");
+        } else {
+          document.getElementById("customerBookedBox").classList.add("hidden");
+          document.getElementById("customerAvailBox").classList.remove("hidden");
+          const msg = buildCustomerBookingMessage(code, prefix, selectedDate);
+          document.getElementById("previewBookingMessage").textContent = `"${msg}"`;
+        }
+      }
+
+      document.getElementById("slotModal").classList.remove("hidden");
+    }
+
+    function openSpotInfoModal(key) {
+      const info = SPOT_INFO[key];
+      if (!info) return;
+      document.getElementById("spotInfoIcon").textContent = info.icon;
+      document.getElementById("spotInfoTitle").textContent = info.title;
+      document.getElementById("spotInfoSub").textContent = info.sub;
+      document.getElementById("spotInfoDesc").textContent = info.desc;
+      document.getElementById("spotInfoModal").classList.remove("hidden");
+    }
+
+    async function saveBooking() {
+      const name = document.getElementById("inputGuestName").value.trim();
+      if (!name) {
+        showToast("⚠️ กรุณากรอกชื่อผู้จองก่อนบันทึก");
+        return;
+      }
+      const payload = {
+        name,
+        phone: document.getElementById("inputGuestPhone").value.trim(),
+        pax: document.getElementById("inputGuestPax").value.trim(),
+        note: document.getElementById("inputGuestNote").value.trim(),
+        updatedAt: Date.now()
+      };
+
+      try {
+        await window.cloudSaveBooking(selectedDate, activeSlot, payload);
+        closeModal("slotModal");
+        showToast(`✅ บันทึกการจองล็อค ${activeSlot} เรียบร้อย`);
+      } catch (err) {
+        showToast("❌ บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      }
+    }
+
+    async function cancelBooking() {
+      try {
+        await window.cloudCancelBooking(selectedDate, activeSlot);
+        closeModal("slotModal");
+        showToast(`🟢 คืนสถานะล็อค ${activeSlot} เป็นว่างแล้ว`);
+      } catch (err) {
+        showToast("❌ ยกเลิกไม่สำเร็จ กรุณาลองใหม่");
+      }
+    }
+
+    function handleAdminButtonClick() {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminUI();
+        showToast("🔒 ออกจากโหมดแอดมินแล้ว");
+      } else {
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinError").classList.add("hidden");
+        document.getElementById("pinModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("pinInput").focus(), 100);
+      }
+    }
+
+    function verifyPin() {
+      const entered = document.getElementById("pinInput").value;
+      if (entered === adminPin) {
+        isAdmin = true;
+        closeModal("pinModal");
+        updateAdminUI();
+        showToast("🔓 เข้าสู่โหมดแอดมินสำเร็จ");
+      } else {
+        document.getElementById("pinError").classList.remove("hidden");
+        document.getElementById("pinInput").value = "";
+      }
+    }
+
+    function updateAdminUI() {
+      const btn = document.getElementById("adminToggleBtn");
+      const banner = document.getElementById("adminBanner");
+      const hint = document.getElementById("modeHintText");
+
+      if (isAdmin) {
+        btn.className = "shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all bg-amber-500 text-white border-amber-600 shadow-xs";
+        document.getElementById("adminLockIcon").textContent = "🔓";
+        document.getElementById("adminBtnText").textContent = "โหมดแอดมิน";
+        banner.classList.remove("hidden");
+        hint.textContent = "โหมดแอดมิน: แตะล็อคเพื่อจัดการ";
+      } else {
+        btn.className = "shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100";
+        document.getElementById("adminLockIcon").textContent = "🔒";
+        document.getElementById("adminBtnText").textContent = "แอดมิน";
+        banner.classList.add("hidden");
+        hint.textContent = "แตะล็อคสีเขียวเพื่อจอง";
+      }
+      renderAll();
+    }
+
+    function openPinSettingsModal() {
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("changePinModal").classList.remove("hidden");
+    }
+
+    async function saveNewPin() {
+      const newPin = document.getElementById("newPinInput").value.trim();
+      if (!/^\d{4}$/.test(newPin)) {
+        showToast("⚠️ กรุณาตั้งรหัสเป็นตัวเลข 4 หลัก");
+        return;
+      }
+      await window.cloudSavePin(newPin);
+      closeModal("changePinModal");
+      showToast("✅ เปลี่ยนรหัส PIN ใหม่เรียบร้อยแล้ว");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function copyCustomerBookingText() {
+      const prefix = activeSlot.replace(/[0-9]/g, "");
+      const text = buildCustomerBookingMessage(activeSlot, prefix, selectedDate);
+      copyToClipboard(text, "📋 คัดลอกข้อความจองแล้ว นำไปวางในแชทได้เลย!");
+      closeModal("slotModal");
+    }
+
+    function copyShareLink() {
+      copyToClipboard(window.location.href, "🔗 คัดลอกลิงก์เว็บสำหรับส่งให้ลูกค้าแล้ว!");
+    }
+
+    function copyDailySummary() {
+      const dayBookings = allBookings[selectedDate] || {};
+      const bookedCodes = Object.keys(dayBookings);
+      const availCount = TOTAL_SLOTS - bookedCodes.length;
+      const text = `🏕️ อัปเดตสถานะล็อค สายธารเพื่อนผึ้งแคมป์\n📅 วันที่ ${formatShortThaiDate(selectedDate)}\n🟢 ว่าง: ${availCount} ล็อค | 🔴 จองแล้ว: ${bookedCodes.length} ล็อค\n${bookedCodes.length > 0 ? `• ล็อคที่เต็มแล้ว: ${bookedCodes.join(", ")}\n` : ""}👉 เช็กผังลานและเลือกล็อคว่างได้ที่: ${window.location.href}`;
+      copyToClipboard(text, "📋 คัดลอกสรุปสถานะประจำวันแล้ว!");
+    }
+
+    function copyToClipboard(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      setTimeout(() => toast.classList.add("opacity-0"), 2600);
+    }
+
+    renderAll();
+  </script>
+
+  <!-- Firebase Realtime Database Sync -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    try {
+      const firebaseConfig = {
+        databaseURL: "https://saithan-camp-default-rtdb.firebaseio.com"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      window.cloudSaveBooking = (dateStr, slotCode, payload) =>
+        set(ref(db, `bookings/${dateStr}/${slotCode}`), payload);
+
+      window.cloudCancelBooking = (dateStr, slotCode) =>
+        remove(ref(db, `bookings/${dateStr}/${slotCode}`));
+
+      window.cloudSavePin = (newPin) =>
+        set(ref(db, "settings/adminPin"), newPin);
+
+      onValue(ref(db, "bookings"), (snapshot) => {
+        window.setSyncBadgeState("online");
+        window.setBookingsFromCloud(snapshot.val() || {});
+      }, (error) => {
+        console.error("Firebase bookings error:", error);
+        window.setSyncBadgeState("error");
+      });
+
+      onValue(ref(db, "settings/adminPin"), (snapshot) => {
+        if (snapshot.exists()) {
+          window.setPinFromCloud(snapshot.val());
+        }
+      });
+    } catch (e) {
+      console.error("Firebase init error:", e);
+      window.setSyncBadgeState("error");
+    }
+  </script>
+</body>
+</html>
