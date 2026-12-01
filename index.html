@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>สายธารเพื่อนผึ้งแคมป์ - ระบบเช็กและจองล็อคกางเต็นท์</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f4f7f2;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="text-slate-800 pb-24 select-none">
+
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-xl shadow-inner">
+          🐝
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-base text-emerald-950 leading-tight">สายธารเพื่อนผึ้งแคมป์</h1>
+            <span id="syncBadge" class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> กำลังเชื่อม...
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500">📍 อ.สวนผึ้ง จ.ราชบุรี • 36 ล็อค</p>
+        </div>
+      </div>
+
+      <button id="adminToggleBtn" onclick="handleAdminButtonClick()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 active:scale-95">
+        <span id="adminLockIcon">🔒</span>
+        <span id="adminBtnText">แอดมิน</span>
+      </button>
+    </div>
+
+    <div class="max-w-md mx-auto mt-3 flex items-center gap-1.5">
+      <div id="quickDates" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      <label class="relative shrink-0 w-10 h-11 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 cursor-pointer active:scale-95">
+        📅
+        <input type="date" id="customDateInput" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" onchange="selectCustomDate(this.value)" />
+      </label>
+    </div>
+
+    <div class="max-w-md mx-auto mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-3">
+        <span class="flex items-center gap-1 font-medium text-emerald-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+          ว่าง: <strong id="availCount">36</strong> ล็อค
+        </span>
+        <span class="flex items-center gap-1 font-medium text-rose-600">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+          จองแล้ว: <strong id="bookedCount">0</strong> ล็อค
+        </span>
+      </div>
+      <span id="modeHintText" class="text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+        แตะล็อคสีเขียวเพื่อจอง
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-3 pt-3 space-y-3">
+
+    <div id="adminBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between shadow-sm">
+      <div class="text-xs text-amber-900">
+        <p class="font-bold flex items-center gap-1">🛠️ โหมดแอดมินเปิดใช้งานอยู่</p>
+        <p class="text-[11px] text-amber-700">แตะที่ช่องล็อคเพื่อบันทึกการจอง หรือแก้ไข/ยกเลิกได้ทันที</p>
+      </div>
+      <button onclick="openPinSettingsModal()" class="shrink-0 text-[11px] font-semibold bg-white border border-amber-300 text-amber-800 px-2.5 py-1.5 rounded-lg shadow-sm active:scale-95">
+        เปลี่ยนรหัส PIN
+      </button>
+    </div>
+
+    <div class="bg-[#64a844] rounded-3xl p-3 shadow-md border-4 border-[#539136] space-y-3 relative overflow-hidden">
+      
+      <div class="grid grid-cols-12 gap-2">
+        <div class="col-span-5 bg-slate-700/90 text-white rounded-2xl p-2.5 flex flex-col items-center justify-center text-center border border-slate-500/50">
+          <span class="text-lg mb-0.5">🚐</span>
+          <span class="text-xs font-bold">ลานจอดรถ</span>
+          <span class="text-[9px] text-slate-300 leading-tight mt-0.5">จอดรถสะดวก ใกล้โซน B</span>
+        </div>
+        
+        <div class="col-span-3 flex flex-col gap-1.5">
+          <div class="bg-[#fdf6e7] rounded-xl p-1.5 text-center border border-amber-200 shadow-sm">
+            <div class="text-sm">🏠</div>
+            <div class="text-[9px] font-bold text-amber-900 leading-tight">บ้านพัก / เช็กอิน</div>
+          </div>
+          <div class="bg-white rounded-xl p-1.5 text-center border border-slate-200 shadow-sm">
+            <div class="text-xs">🚻</div>
+            <div class="text-[9px] font-bold text-slate-700 leading-tight">ห้องน้ำ ชาย/หญิง</div>
+          </div>
+        </div>
+
+        <div class="col-span-4 bg-[#4d8c32] rounded-2xl p-2 flex flex-col items-center justify-between text-center border border-emerald-300/30">
+          <span class="bg-amber-100 text-amber-900 text-[9px] font-bold px-2 py-0.5 rounded-full">🐝 เพื่อน
