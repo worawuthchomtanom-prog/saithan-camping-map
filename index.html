@@ -36,7 +36,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> กำลังเชื่อม...
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 truncate">📍 อ.สวนผึ้ง จ.ราชบุรี • 41 ล็อค</p>
+          <p class="text-[11px] text-slate-500 truncate">📍 อ.สวนผึ้ง จ.ราชบุรี • 46 ล็อค</p>
         </div>
       </div>
 
@@ -58,7 +58,7 @@
       <div class="flex items-center gap-3">
         <span class="flex items-center gap-1 font-medium text-emerald-700">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-          ว่าง: <strong id="availCount">41</strong> ล็อค
+          ว่าง: <strong id="availCount">46</strong> ล็อค
         </span>
         <span class="flex items-center gap-1 font-medium text-rose-600">
           <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
@@ -85,7 +85,7 @@
 
     <div class="bg-[#64a844] rounded-3xl p-3 shadow-md border-4 border-[#539136] space-y-3 relative overflow-hidden">
       
-      <!-- Top Row: Parking, Check-in/Restroom, and Pine Zone (Ps1-Ps5: 3 top + 2 bottom) -->
+      <!-- Top Row: Parking, Check-in/Restroom, and Pine Zone (10 slots: Ps1-3 & Ps9-10 top, Ps4-8 bottom) -->
       <div class="grid grid-cols-12 gap-2 items-stretch">
         <div class="col-span-4 flex flex-col gap-1.5">
           <button type="button" onclick="openSpotInfoModal('parking')" class="flex-1 bg-slate-700/90 hover:bg-slate-700 text-white rounded-2xl p-2 flex flex-col items-center justify-center text-center border border-slate-500/50 active:scale-95 transition">
@@ -103,18 +103,18 @@
           </button>
         </div>
 
-        <!-- Pine Zone: 5 slots (3 top row, 2 bottom row) -->
+        <!-- Pine Zone: 10 slots (5 top row: Ps1-3, Ps9-10 | 5 bottom row: Ps4-8) -->
         <div class="col-span-8 bg-[#4d8c32] rounded-2xl p-2 flex flex-col justify-between border border-emerald-300/35">
           <div class="flex items-center justify-between gap-1 mb-1.5">
             <span class="bg-amber-100 text-amber-900 text-[9px] font-bold px-2 py-0.5 rounded-full truncate">🐝 เพื่อนผึ้งแคมป์ • 🌲 โซนต้นสน</span>
-            <span class="text-[9px] bg-black/20 text-white px-1.5 py-0.5 rounded shrink-0">5 ล็อค</span>
+            <span class="text-[9px] bg-black/20 text-white px-1.5 py-0.5 rounded shrink-0">10 ล็อค</span>
           </div>
 
           <div class="space-y-1.5 my-auto">
-            <!-- Top Row: 3 slots -->
-            <div id="zone-Ps-top" class="grid grid-cols-3 gap-1.5"></div>
-            <!-- Bottom Row: 2 slots -->
-            <div id="zone-Ps-bottom" class="grid grid-cols-2 gap-1.5 w-2/3 mx-auto"></div>
+            <!-- Top Row: 5 slots (Ps1-Ps3, Ps9-Ps10) -->
+            <div id="zone-Ps-top" class="grid grid-cols-5 gap-1"></div>
+            <!-- Bottom Row: 5 slots (Ps4-Ps8) -->
+            <div id="zone-Ps-bottom" class="grid grid-cols-5 gap-1"></div>
           </div>
 
           <div class="mt-1.5 text-center">
@@ -343,12 +343,15 @@
 
   <!-- Core UI Logic -->
   <script>
-    const TOTAL_SLOTS = 41;
+    const TOTAL_SLOTS = 46;
+
+    const PINE_TOP_SLOTS = ["Ps1", "Ps2", "Ps3", "Ps9", "Ps10"];
+    const PINE_BOTTOM_SLOTS = ["Ps4", "Ps5", "Ps6", "Ps7", "Ps8"];
 
     const ZONES = {
       Ps: {
         name: "โซนต้นสน",
-        count: 5,
+        slots: [...PINE_TOP_SLOTS, ...PINE_BOTTOM_SLOTS],
         defaultGuide: "ลานร่มรื่นทั้งวัน ต้นไม้เยอะ ให้บรรยากาศเย็นสบายเป็นธรรมชาติ เหมาะกับการพักผ่อนแบบร่มรื่น"
       },
       Bg: {
@@ -377,8 +380,13 @@
       Ps1: "โซนต้นสนแถวบน ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศเย็นสบายเป็นส่วนตัว",
       Ps2: "โซนต้นสนแถวบน ลานร่มรื่นทั้งวัน ต้นไม้เยอะ อากาศถ่ายเทดีเหมาะแก่การพักผ่อน",
       Ps3: "โซนต้นสนแถวบน ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศร่มเย็นตลอดวัน",
+      Ps9: "โซนต้นสนแถวบน ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศเย็นสบายร่มรื่น",
+      Ps10: "โซนต้นสนแถวบน ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศสงบร่มรื่น",
       Ps4: "โซนต้นสนแถวล่าง ลานร่มรื่นทั้งวัน ต้นไม้เยอะ ใกล้แนวทางเชื่อมลาน",
       Ps5: "โซนต้นสนแถวล่าง ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศสงบเป็นธรรมชาติ",
+      Ps6: "โซนต้นสนแถวล่าง ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศร่มเย็นเป็นธรรมชาติ",
+      Ps7: "โซนต้นสนแถวล่าง ลานร่มรื่นทั้งวัน ต้นไม้เยอะ อากาศเย็นสบายเหมาะกับการพักผ่อน",
+      Ps8: "โซนต้นสนแถวล่าง ลานร่มรื่นทั้งวัน ต้นไม้เยอะ บรรยากาศร่มรื่นตลอดวัน",
       Br1: "จุดเริ่มต้นของโซน B ริมน้ำ ใกล้ทางเชื่อมลานสนามหญ้า เดินลงเล่นน้ำริมแม่น้ำภาชีได้สะดวก",
       Br3: "จุดกึ่งกลางโซน B ริมน้ำ วิวแม่น้ำภาชีเปิดโล่ง ลมเย็น บรรยากาศผ่อนคลายเหมาะแก่การนั่งพักหน้าเต็นท์",
       Br5: "ติดริมแม่น้ำภาชี บรรยากาศเงียบสงบ เป็นส่วนตัว สามารถเดินลงเล่นน้ำหน้าเต็นท์ได้ทันที",
@@ -463,6 +471,17 @@
       }
     };
 
+    function getZoneSlotCodes(prefix) {
+      const info = ZONES[prefix];
+      if (!info) return [];
+      if (Array.isArray(info.slots)) return info.slots;
+      const list = [];
+      for (let i = 1; i <= info.count; i++) {
+        list.push(`${prefix}${i}`);
+      }
+      return list;
+    }
+
     function getSlotGuide(code, prefix) {
       return SLOT_SPECIFIC_GUIDES[code] || ZONES[prefix].defaultGuide;
     }
@@ -496,13 +515,13 @@
       const booking = dayBookings[code];
       const isBooked = Boolean(booking);
       return `
-        <button type="button" onclick="openSlotModal('${code}', '${prefix}')" class="rounded-xl ${compact ? "py-1.5 px-1" : "py-2 px-1"} flex flex-col items-center justify-center border-2 transition active:scale-90 shadow-xs ${
+        <button type="button" onclick="openSlotModal('${code}', '${prefix}')" class="rounded-xl ${compact ? "py-1.5 px-0.5" : "py-2 px-1"} flex flex-col items-center justify-center border-2 transition active:scale-90 shadow-xs ${
           isBooked
             ? "bg-rose-600 border-rose-300 text-white"
             : "bg-emerald-500 border-emerald-200 text-white hover:bg-emerald-400"
         }">
-          <span class="text-[9px] leading-none mb-0.5">${isBooked ? "เต็ม" : "△"}</span>
-          <span class="text-[11px] font-bold tracking-tight leading-none">${code}</span>
+          <span class="text-[8.5px] leading-none mb-0.5">${isBooked ? "เต็ม" : "△"}</span>
+          <span class="text-[10px] font-bold tracking-tight leading-none">${code}</span>
         </button>
       `;
     }
@@ -549,32 +568,27 @@
       let bookedCount = 0;
 
       // นับจำนวนล็อคที่ถูกจองทั้งหมดในวันนั้น
-      Object.entries(ZONES).forEach(([prefix, info]) => {
-        for (let i = 1; i <= info.count; i++) {
-          const code = `${prefix}${i}`;
+      Object.keys(ZONES).forEach((prefix) => {
+        getZoneSlotCodes(prefix).forEach((code) => {
           if (dayBookings[code]) bookedCount++;
-        }
+        });
       });
 
-      // วาดโซนต้นสน: แถวบน 3 ล็อค (Ps1-Ps3), แถวล่าง 2 ล็อค (Ps4-Ps5)
+      // วาดโซนต้นสน: แถวบน Ps1-3 และ Ps9-10 | แถวล่าง Ps4-8
       const psTopEl = document.getElementById("zone-Ps-top");
       const psBottomEl = document.getElementById("zone-Ps-bottom");
       if (psTopEl && psBottomEl) {
-        psTopEl.innerHTML = ["Ps1", "Ps2", "Ps3"].map(code => createSlotButtonHtml(code, "Ps", dayBookings, true)).join("");
-        psBottomEl.innerHTML = ["Ps4", "Ps5"].map(code => createSlotButtonHtml(code, "Ps", dayBookings, true)).join("");
+        psTopEl.innerHTML = PINE_TOP_SLOTS.map(code => createSlotButtonHtml(code, "Ps", dayBookings, true)).join("");
+        psBottomEl.innerHTML = PINE_BOTTOM_SLOTS.map(code => createSlotButtonHtml(code, "Ps", dayBookings, true)).join("");
       }
 
       // วาดโซน Bg, Aj, Br, Ar
       ["Bg", "Aj", "Br", "Ar"].forEach(prefix => {
-        const info = ZONES[prefix];
         const container = document.getElementById(`zone-${prefix}`);
         if (!container) return;
-        let html = "";
-        for (let i = 1; i <= info.count; i++) {
-          const code = `${prefix}${i}`;
-          html += createSlotButtonHtml(code, prefix, dayBookings, false);
-        }
-        container.innerHTML = html;
+        container.innerHTML = getZoneSlotCodes(prefix)
+          .map(code => createSlotButtonHtml(code, prefix, dayBookings, false))
+          .join("");
       });
 
       document.getElementById("availCount").textContent = TOTAL_SLOTS - bookedCount;
