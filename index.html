@@ -55,16 +55,24 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium pt-1 border-t border-emerald-50">
-        <div class="flex flex-wrap items-center gap-3">
+        <!-- Guest Legend: Only Free & Full -->
+        <div id="guestLegend" class="flex flex-wrap items-center gap-4">
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="guestCountFree">46</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> เต็ม (<span id="guestCountFull">0</span>)</span>
+        </div>
+
+        <!-- Admin Legend: Detailed Payment Status -->
+        <div id="adminLegend" class="hidden flex flex-wrap items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">46</span>)</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
         </div>
-        <span id="matchedPathLabel" class="text-[11px] text-gray-500"></span>
+
+        <span id="matchedPathLabel" class="hidden text-[11px] text-gray-500"></span>
       </div>
     </section>
 
-    <!-- Admin Revenue Panel -->
+    <!-- Admin Revenue Panel (Hidden from guests) -->
     <section id="adminRevenuePanel" class="hidden bg-emerald-950 text-white rounded-2xl shadow-md p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-800 pb-3">
         <div>
@@ -112,8 +120,11 @@
 
     <!-- Zone B Lawn -->
     <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-600/30 p-3.5 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌱 โซน B สนามหญ้า (15 ล็อค)</h2>
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <div>
+          <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌱 โซน B สนามหญ้า (15 ล็อค)</h2>
+          <p class="text-[11px] text-gray-500">ลานหญ้ากว้าง ใกล้ลานจอดรถและห้องน้ำ เดินทางสะดวก เหมาะกับครอบครัวและกลุ่มเพื่อน</p>
+        </div>
         <span class="text-xs text-gray-500">Bg1–Bg15</span>
       </div>
       <div id="map-bg" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
@@ -121,25 +132,31 @@
 
     <!-- Zone B Riverside -->
     <section class="bg-white rounded-2xl shadow-sm border-2 border-sky-600/30 p-3.5 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน B ริมน้ำ (5 ล็อค)</h2>
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <div>
+          <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน B ริมน้ำ (5 ล็อค)</h2>
+          <p class="text-[11px] text-gray-500">ติดริมแม่น้ำภาชี วิวเปิดโล่ง รับลมเย็นทั้งวัน ใกล้ศาลาพักผ่อนและจุดลงคายัค</p>
+        </div>
         <span class="text-xs text-gray-500">Br1–Br5</span>
       </div>
       <div id="map-br" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
     </section>
 
-    <!-- Facilities Strip -->
+    <!-- Facilities Strip (Clickable for details) -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-semibold">
-      <div class="bg-amber-100 border border-amber-400 rounded-xl p-2 text-amber-950">🏠 เช็กอิน / บ้านพัก</div>
-      <div class="bg-rose-50 border border-rose-300 rounded-xl p-2 text-rose-900">🚻 ห้องน้ำ ช-ญ</div>
-      <div class="bg-sky-50 border border-sky-300 rounded-xl p-2 text-sky-900">🚿 จุดอาบน้ำ</div>
-      <div class="bg-amber-200/80 border border-amber-600 rounded-xl p-2 text-amber-950">🛖 ศาลาพักผ่อน</div>
+      <button data-info="checkin" class="info-btn bg-amber-100 hover:bg-amber-200/70 border border-amber-400 rounded-xl p-2 text-amber-950 transition">🏠 เช็กอิน / บ้านพัก</button>
+      <button data-info="restroom" class="info-btn bg-rose-50 hover:bg-rose-100/70 border border-rose-300 rounded-xl p-2 text-rose-900 transition">🚻 ห้องน้ำ ช-ญ</button>
+      <button data-info="shower" class="info-btn bg-sky-50 hover:bg-sky-100/70 border border-sky-300 rounded-xl p-2 text-sky-900 transition">🚿 จุดอาบน้ำ</button>
+      <button data-info="pavilion" class="info-btn bg-amber-200/80 hover:bg-amber-300/60 border border-amber-600 rounded-xl p-2 text-amber-950 transition">🛖 ศาลาพักผ่อน</button>
     </section>
 
     <!-- Pine Zone -->
     <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-800/40 p-3.5 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌲 โซนป่าสน (10 ล็อค)</h2>
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <div>
+          <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌲 โซนป่าสน (10 ล็อค)</h2>
+          <p class="text-[11px] text-gray-500">ร่มเงาต้นสนสวยตลอดวัน แสงถ่ายรูปฟีลเกาหลี เป็นส่วนตัว เหมาะกับสายถ่ายรูป</p>
+        </div>
         <span class="text-xs text-gray-500">แถวบน PS1–3, 9–10 • แถวล่าง PS4–8</span>
       </div>
       <div class="space-y-1.5 sm:space-y-2">
@@ -150,8 +167,11 @@
 
     <!-- Zone A Chamchuri -->
     <section class="bg-white rounded-2xl shadow-sm border-2 border-lime-700/40 p-3.5 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌳 โซน A จามจุรี (12 ล็อค)</h2>
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <div>
+          <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌳 โซน A จามจุรี (12 ล็อค)</h2>
+          <p class="text-[11px] text-gray-500">ใต้ร่มต้นจามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มใหญ่ที่อยากกางติดกัน</p>
+        </div>
         <span class="text-xs text-gray-500">Aj1–Aj12</span>
       </div>
       <div class="space-y-1.5 sm:space-y-2">
@@ -162,8 +182,11 @@
 
     <!-- Zone A Riverside -->
     <section class="bg-white rounded-2xl shadow-sm border-2 border-sky-700/40 p-3.5 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน A ริมน้ำ (4 ล็อค)</h2>
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <div>
+          <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน A ริมน้ำ (4 ล็อค)</h2>
+          <p class="text-[11px] text-gray-500">มุมสงบติดริมน้ำภาชี ฟังเสียงน้ำไหลชัด เหมาะกับคนที่ชอบความเป็นส่วนตัวสูง</p>
+        </div>
         <span class="text-xs text-gray-500">Ar1–Ar4</span>
       </div>
       <div id="map-ar" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
@@ -200,6 +223,21 @@
     </section>
   </main>
 
+  <!-- Guest Slot / Facility Info Modal -->
+  <div id="infoModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <h3 id="infoTitle" class="text-base font-bold text-emerald-950"></h3>
+        <span id="infoBadge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0"></span>
+      </div>
+      <p id="infoDesc" class="text-sm text-gray-600 leading-relaxed"></p>
+      <p id="infoTip" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2"></p>
+      <div class="text-right pt-1">
+        <button id="btnCloseInfo" class="px-4 py-1.5 text-sm rounded-xl bg-emerald-800 text-white font-medium">ปิด</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PIN Modal -->
   <div id="pinModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
@@ -213,7 +251,7 @@
     </div>
   </div>
 
-  <!-- Booking Modal (Total / Paid / Balance in one slot) -->
+  <!-- Admin Booking Modal -->
   <div id="bookingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -229,7 +267,7 @@
           <label class="block text-xs font-medium text-gray-700 mb-1">สถานะล็อค</label>
           <select id="inputBooked" class="w-full border rounded-xl px-3 py-2">
             <option value="free">ว่าง (เขียว)</option>
-            <option value="booked">จองแล้ว (เหลือง=ค้างจ่าย / แดง=จ่ายครบ)</option>
+            <option value="booked">จองแล้ว (ลูกค้าเห็น "เต็ม" สีแดง)</option>
           </select>
         </div>
 
@@ -254,7 +292,7 @@
         </div>
 
         <div class="flex items-center justify-between text-[11px] text-gray-500 bg-slate-50 rounded-xl px-3 py-2">
-          <span id="calcHint">ระบบคำนวณคงค้างอัตโนมัติเมื่อแก้ราคาเต็ม/จ่ายแล้ว</span>
+          <span>ระบบคำนวณคงค้างอัตโนมัติ</span>
           <button type="button" id="btnFullPaid" class="text-emerald-700 font-semibold hover:underline">จ่ายครบแล้ว</button>
         </div>
       </div>
@@ -292,6 +330,21 @@
       ...MAP_LAYOUT.bg, ...MAP_LAYOUT.ajTop, ...MAP_LAYOUT.ajBottom,
       ...MAP_LAYOUT.br, ...MAP_LAYOUT.ar
     ];
+
+    const FACILITY_INFO = {
+      checkin: ["🏠 เช็กอิน / บ้านพัก", "จุดลงทะเบียนรับบัตรล็อค แนะนำจุดต่อไฟ กติกาการใช้เสียง (เงียบสงบหลัง 22.00 น.) และจุดพายเรือคายัค"],
+      restroom: ["🚻 ห้องน้ำ ช-ญ", "ห้องน้ำรวมแยกชาย-หญิง ดูแลความสะอาดตลอดวัน อยู่ใกล้โซน B สนามหญ้าและทางเดินกลาง"],
+      shower: ["🚿 จุดอาบน้ำ", "ห้องอาบน้ำแยกสัดส่วน เดินจากทุกโซนสะดวก รบกวนช่วยกันรักษาความสะอาดหลังใช้งาน"],
+      pavilion: ["🛖 ศาลาพักผ่อน", "ศาลาส่วนกลางใกล้ริมน้ำแม่น้ำภาชี สำหรับนั่งพักชมวิว หรือหลบแดด/ฝน"],
+    };
+
+    const ZONE_DESC = {
+      "โซนป่าสน": "ร่มเงาต้นสนสวยตลอดวัน แสงถ่ายรูปฟีลเกาหลี เป็นส่วนตัว เหมาะกับคู่รักและสายถ่ายรูป",
+      "โซน B สนามหญ้า": "ลานหญ้ากว้าง ใกล้ลานจอดรถและห้องน้ำ เดินทางและขนของสะดวก เหมาะกับครอบครัว",
+      "โซน A จามจุรี": "ใต้ร่มไม้จามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มเพื่อนที่อยากกางติดกัน",
+      "โซน B ริมน้ำ": "ติดริมแม่น้ำภาชี วิวเปิดโล่ง รับลมเย็น ใกล้ศาลาพักผ่อนและจุดลงพายเรือคายัค",
+      "โซน A ริมน้ำ": "มุมสงบติดริมน้ำภาชี ฟังเสียงน้ำไหลชัด เหมาะกับคนที่ชอบความเป็นส่วนตัวสูง",
+    };
 
     const DEFAULT_PIN = "1234";
     let adminPin = localStorage.getItem("saithan_admin_pin") || DEFAULT_PIN;
@@ -364,6 +417,27 @@
       return "฿" + Number(n || 0).toLocaleString("th-TH");
     }
 
+    function showGuestModal({ title, badgeText, badgeCls, desc, tip }) {
+      document.getElementById("infoTitle").textContent = title;
+      const badge = document.getElementById("infoBadge");
+      if (badgeText) {
+        badge.textContent = badgeText;
+        badge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${badgeCls}`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+      document.getElementById("infoDesc").textContent = desc;
+      const tipEl = document.getElementById("infoTip");
+      if (tip) {
+        tipEl.textContent = tip;
+        tipEl.classList.remove("hidden");
+      } else {
+        tipEl.classList.add("hidden");
+      }
+      document.getElementById("infoModal").classList.remove("hidden");
+    }
+
     function renderGrid(containerId, slots) {
       const el = document.getElementById(containerId);
       el.innerHTML = "";
@@ -374,23 +448,46 @@
 
         let cls = "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700";
         let tag = "ว่าง";
-        if (hasDue) {
-          cls = "bg-amber-400 hover:bg-amber-500 text-emerald-950 border-amber-600";
-          tag = `ค้าง ${d.balanceDue}`;
-        } else if (d.booked) {
-          cls = "bg-rose-500 hover:bg-rose-600 text-white border-rose-700";
-          tag = "จอง";
+        let subText = "ว่าง";
+
+        if (isAdmin) {
+          if (hasDue) {
+            cls = "bg-amber-400 hover:bg-amber-500 text-emerald-950 border-amber-600";
+            tag = `ค้าง ${d.balanceDue}`;
+            subText = d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || tag);
+          } else if (d.booked) {
+            cls = "bg-rose-500 hover:bg-rose-600 text-white border-rose-700";
+            tag = "จอง";
+            subText = d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || tag);
+          }
+        } else {
+          // Guest view: strictly Free (green) or Full (red)
+          if (d.booked) {
+            cls = "bg-rose-500 hover:bg-rose-600 text-white border-rose-700";
+            subText = "เต็ม";
+          } else {
+            subText = "ว่าง";
+          }
         }
 
         const btn = document.createElement("button");
         btn.className = `slot-tile border-2 rounded-lg py-1.5 px-1 text-center shadow-sm ${cls}`;
         btn.innerHTML = `
           <div class="text-[11px] sm:text-xs font-bold leading-tight">${slotId}</div>
-          <div class="text-[9px] opacity-90 leading-tight truncate">${isAdmin && d.booked ? (d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || tag)) : tag}</div>
+          <div class="text-[9px] opacity-90 leading-tight truncate">${subText}</div>
         `;
         btn.addEventListener("click", () => {
           if (!isAdmin) {
-            alert(`${slotId} (${getZoneName(slotId)}) — ${d.booked ? "ไม่ว่าง" : "ว่างพร้อมจอง"}\nทักแชทเพจพร้อมแจ้งวันที่และเลขล็อคเพื่อจองครับ`);
+            const zName = getZoneName(slotId);
+            showGuestModal({
+              title: `ล็อค ${slotId} (${zName})`,
+              badgeText: d.booked ? "เต็มแล้ว" : "ว่างพร้อมจอง",
+              badgeCls: d.booked ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700",
+              desc: ZONE_DESC[zName] || "",
+              tip: d.booked
+                ? "ล็อคนี้มีผู้จองแล้วในวันที่เลือก สามารถเลือกล็อคสีเขียวที่ยังว่าง หรือเปลี่ยนวันที่เข้าพักได้ครับ"
+                : "หากต้องการจองล็อคนี้ ทักแชทเพจพร้อมแจ้งวันที่เข้าพักและเลขล็อคได้เลยครับ (งดใช้เสียงหลัง 22.00 น.)",
+            });
             return;
           }
           openBookingModal(slotId);
@@ -447,6 +544,8 @@
         tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-gray-400">ยังไม่มีรายการจองในวันที่เลือก</td></tr>`;
       }
 
+      document.getElementById("guestCountFree").textContent = free;
+      document.getElementById("guestCountFull").textContent = booked;
       document.getElementById("countFree").textContent = free;
       document.getElementById("countPaidSlots").textContent = paidSlots;
       document.getElementById("countPending").textContent = pendingSlots;
@@ -558,6 +657,9 @@
       isAdmin = active;
       document.getElementById("btnAdminToggle").classList.toggle("hidden", active);
       document.getElementById("btnAdminLock").classList.toggle("hidden", !active);
+      document.getElementById("guestLegend").classList.toggle("hidden", active);
+      document.getElementById("adminLegend").classList.toggle("hidden", !active);
+      document.getElementById("matchedPathLabel").classList.toggle("hidden", !active);
       document.getElementById("adminRevenuePanel").classList.toggle("hidden", !active);
       document.getElementById("adminListSection").classList.toggle("hidden", !active);
       renderAll();
@@ -651,6 +753,17 @@
       const { key } = lookupSlotEntry(currentBookings, selectedSlot);
       await remove(ref(db, `bookings/${currentDate}/${key || selectedSlot}`));
       document.getElementById("bookingModal").classList.add("hidden");
+    });
+
+    document.querySelectorAll(".info-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [title, desc] = FACILITY_INFO[btn.dataset.info];
+        showGuestModal({ title, desc });
+      });
+    });
+
+    document.getElementById("btnCloseInfo").addEventListener("click", () => {
+      document.getElementById("infoModal").classList.add("hidden");
     });
 
     subscribeDate(currentDate);
