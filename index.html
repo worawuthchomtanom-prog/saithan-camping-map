@@ -63,9 +63,9 @@
 
         <!-- Admin Legend: Detailed Payment Status -->
         <div id="adminLegend" class="hidden flex flex-wrap items-center gap-3">
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">46</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">46</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
         </div>
 
         <span id="matchedPathLabel" class="hidden text-[11px] text-gray-500"></span>
@@ -84,7 +84,7 @@
             ตรวจโหนด Firebase
           </button>
           <button id="btnChangePin" class="text-xs bg-emerald-800 hover:bg-emerald-700 text-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-700">
-            เปลี่ยน PIN
+            เปลี่ยน PIN (ทุกเครื่อง)
           </button>
         </div>
       </div>
@@ -142,7 +142,7 @@
       <div id="map-br" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
     </section>
 
-    <!-- Facilities Strip (Clickable for details) -->
+    <!-- Facilities Strip -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-semibold">
       <button data-info="checkin" class="info-btn bg-amber-100 hover:bg-amber-200/70 border border-amber-400 rounded-xl p-2 text-amber-950 transition">🏠 เช็กอิน / บ้านพัก</button>
       <button data-info="restroom" class="info-btn bg-rose-50 hover:bg-rose-100/70 border border-rose-300 rounded-xl p-2 text-rose-900 transition">🚻 ห้องน้ำ ช-ญ</button>
@@ -170,7 +170,7 @@
       <div class="flex flex-wrap items-center justify-between gap-1">
         <div>
           <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌳 โซน A จามจุรี (12 ล็อค)</h2>
-          <p class="text-[11px] text-gray-500">ใต้ร่มต้นจามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มใหญ่ที่อยากกางติดกัน</p>
+          <p class="text-[11px] text-gray-500">ใต้ร่มไม้จามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มใหญ่ที่อยากกางติดกัน</p>
         </div>
         <span class="text-xs text-gray-500">Aj1–Aj12</span>
       </div>
@@ -243,7 +243,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <h3 class="text-base font-bold text-emerald-950">ยืนยันรหัส PIN แอดมิน</h3>
       <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full border border-emerald-200 rounded-xl px-4 py-2.5 text-center text-xl tracking-[0.5em]" />
-      <p id="pinError" class="text-xs text-rose-600 hidden">รหัส PIN ไม่ถูกต้อง (เริ่มต้น 1234)</p>
+      <p id="pinError" class="text-xs text-rose-600 hidden">รหัส PIN ไม่ถูกต้อง</p>
       <div class="flex justify-end gap-2">
         <button id="btnCancelPin" class="px-4 py-2 text-sm rounded-xl bg-gray-100">ยกเลิก</button>
         <button id="btnConfirmPin" class="px-4 py-2 text-sm rounded-xl bg-emerald-800 text-white font-semibold">ปลดล็อก</button>
@@ -309,7 +309,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, update, remove, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const DB_URL = "https://saithan-camp-default-rtdb.firebaseio.com/";
     const app = initializeApp({ databaseURL: DB_URL });
@@ -346,8 +346,15 @@
       "โซน A ริมน้ำ": "มุมสงบติดริมน้ำภาชี ฟังเสียงน้ำไหลชัด เหมาะกับคนที่ชอบความเป็นส่วนตัวสูง",
     };
 
-    const DEFAULT_PIN = "1234";
-    let adminPin = localStorage.getItem("saithan_admin_pin") || DEFAULT_PIN;
+    // Synced Admin PIN via Firebase (fallback 2529)
+    const DEFAULT_PIN = "2529";
+    let adminPin = DEFAULT_PIN;
+    onValue(ref(db, "settings/adminPin"), (snap) => {
+      if (snap.exists() && snap.val()) {
+        adminPin = String(snap.val());
+      }
+    });
+
     let isAdmin = false;
     let currentDate = new Date().toISOString().slice(0, 10);
     let currentBookings = {};
@@ -447,26 +454,20 @@
         const hasDue = d.booked && d.balanceDue > 0;
 
         let cls = "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700";
-        let tag = "ว่าง";
         let subText = "ว่าง";
 
         if (isAdmin) {
           if (hasDue) {
             cls = "bg-amber-400 hover:bg-amber-500 text-emerald-950 border-amber-600";
-            tag = `ค้าง ${d.balanceDue}`;
-            subText = d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || tag);
+            subText = d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || `ค้าง ${d.balanceDue}`);
           } else if (d.booked) {
             cls = "bg-rose-500 hover:bg-rose-600 text-white border-rose-700";
-            tag = "จอง";
-            subText = d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || tag);
+            subText = d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || "จอง");
           }
         } else {
-          // Guest view: strictly Free (green) or Full (red)
           if (d.booked) {
             cls = "bg-rose-500 hover:bg-rose-600 text-white border-rose-700";
             subText = "เต็ม";
-          } else {
-            subText = "ว่าง";
           }
         }
 
@@ -707,12 +708,18 @@
       }
     });
 
-    document.getElementById("btnChangePin").addEventListener("click", () => {
+    document.getElementById("btnChangePin").addEventListener("click", async () => {
       const next = prompt("ตั้งรหัส PIN แอดมินใหม่ (4 หลัก):", adminPin);
       if (next && /^\d{4}$/.test(next)) {
-        adminPin = next;
-        localStorage.setItem("saithan_admin_pin", next);
-        alert("เปลี่ยน PIN เรียบร้อยแล้วครับ");
+        try {
+          await set(ref(db, "settings/adminPin"), next);
+          adminPin = next;
+          alert("เปลี่ยน PIN และอัปเดตให้ทุกเครื่องเรียบร้อยแล้วครับ");
+        } catch (err) {
+          alert(`อัปเดต PIN ไม่สำเร็จ: ${err.message}`);
+        }
+      } else if (next !== null) {
+        alert("กรุณากรอกตัวเลข 4 หลักเท่านั้นครับ");
       }
     });
 
@@ -724,35 +731,47 @@
       const { key } = lookupSlotEntry(currentBookings, selectedSlot);
       const targetKey = key || selectedSlot;
       const slotRef = ref(db, `bookings/${currentDate}/${targetKey}`);
-      const booked = document.getElementById("inputBooked").value === "booked";
+      const customer = document.getElementById("inputCustomer").value.trim();
+      const totalPrice = Math.max(0, Number(totalInput.value) || 0);
+      const paidAmount = Math.max(0, Number(paidInput.value) || 0);
+      const balanceDue = Math.max(0, Number(dueInput.value) || 0);
 
-      if (!booked) {
-        await remove(slotRef);
-      } else {
-        const totalPrice = Math.max(0, Number(totalInput.value) || 0);
-        const paidAmount = Math.max(0, Number(paidInput.value) || 0);
-        const balanceDue = Math.max(0, Number(dueInput.value) || 0);
-        const paymentStatus = balanceDue > 0 ? "deposit" : "paid";
-
-        await update(slotRef, {
-          booked: true,
-          customer: document.getElementById("inputCustomer").value.trim(),
-          totalPrice,
-          price: totalPrice,
-          paidAmount,
-          balanceDue,
-          paymentStatus,
-          updatedAt: Date.now(),
-        });
+      let booked = document.getElementById("inputBooked").value === "booked";
+      if (!booked && (customer || totalPrice > 0 || paidAmount > 0 || balanceDue > 0)) {
+        booked = true;
       }
-      document.getElementById("bookingModal").classList.add("hidden");
+
+      try {
+        if (!booked) {
+          await remove(slotRef);
+        } else {
+          const paymentStatus = balanceDue > 0 ? "deposit" : "paid";
+          await update(slotRef, {
+            booked: true,
+            customer,
+            totalPrice,
+            price: totalPrice,
+            paidAmount,
+            balanceDue,
+            paymentStatus,
+            updatedAt: Date.now(),
+          });
+        }
+        document.getElementById("bookingModal").classList.add("hidden");
+      } catch (err) {
+        alert(`บันทึกไม่สำเร็จ: ${err.message}`);
+      }
     });
 
     document.getElementById("btnFreeSlot").addEventListener("click", async () => {
       if (!selectedSlot) return;
       const { key } = lookupSlotEntry(currentBookings, selectedSlot);
-      await remove(ref(db, `bookings/${currentDate}/${key || selectedSlot}`));
-      document.getElementById("bookingModal").classList.add("hidden");
+      try {
+        await remove(ref(db, `bookings/${currentDate}/${key || selectedSlot}`));
+        document.getElementById("bookingModal").classList.add("hidden");
+      } catch (err) {
+        alert(`คืนสถานะว่างไม่สำเร็จ: ${err.message}`);
+      }
     });
 
     document.querySelectorAll(".info-btn").forEach((btn) => {
