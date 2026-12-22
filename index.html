@@ -11,77 +11,81 @@
   <style>
     body {
       font-family: 'Prompt', sans-serif;
-      background: linear-gradient(180deg, #dff0c8 0%, #eef7e3 45%, #d6ecf5 100%);
+      background: linear-gradient(180deg, #e5f3d5 0%, #f4f9ee 55%, #dff1f8 100%);
       color: #1f2937;
-    }
-    .map-board {
-      background:
-        radial-gradient(circle at 12% 10%, rgba(255,255,255,0.45), transparent 28%),
-        linear-gradient(180deg, #98cf74 0%, #b8de8d 56%, #88c8e3 56%, #6cb2d8 100%);
     }
     .slot-tile {
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    .slot-tile:hover { transform: translateY(-1px); }
     .slot-tile:active { transform: scale(0.96); }
   </style>
 </head>
-<body class="min-h-screen pb-14">
+<body class="min-h-screen pb-16">
 
   <!-- Header -->
   <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-wide">สายธารเพื่อนผึ้งแคมป์</h1>
-        <p class="text-xs text-emerald-200">ผังลานจองเรียลไทม์ 46 ล็อค • แม่น้ำภาชี อ.สวนผึ้ง จ.ราชบุรี</p>
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-xl font-bold truncate">สายธารเพื่อนผึ้งแคมป์</h1>
+        <p class="text-[11px] sm:text-xs text-emerald-200 truncate">ผังลานจองเรียลไทม์ 46 ล็อค • แม่น้ำภาชี อ.สวนผึ้ง จ.ราชบุรี</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="btnAdminToggle" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold text-sm px-3.5 py-1.5 rounded-lg shadow transition">
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnAdminToggle" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-lg shadow">
           โหมดแอดมิน
         </button>
-        <button id="btnAdminLock" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-medium text-sm px-3 py-1.5 rounded-lg transition">
-          ออกจากแอดมิน
+        <button id="btnAdminLock" class="hidden bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs sm:text-sm px-3 py-1.5 rounded-lg">
+          ออก
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
 
     <!-- Date & Status Bar -->
-    <section class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-emerald-200 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2.5">
-        <label for="bookingDate" class="text-sm font-semibold text-emerald-950">วันที่เข้าพัก:</label>
-        <input type="date" id="bookingDate" class="border border-emerald-300 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+    <section class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-3.5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <label for="bookingDate" class="text-sm font-semibold text-emerald-950">วันที่เข้าพัก:</label>
+          <input type="date" id="bookingDate" class="border border-emerald-300 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
         <span id="syncBadge" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">
           กำลังเชื่อมต่อ Firebase...
         </span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium">
-        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">46</span>)</span>
-        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> จองแล้ว (<span id="countBooked">0</span>)</span>
-        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium pt-1 border-t border-emerald-50">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">46</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> จองแล้ว (<span id="countBooked">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
+        </div>
+        <span id="matchedPathLabel" class="text-[11px] text-gray-500"></span>
       </div>
     </section>
 
-    <!-- Admin Revenue Panel -->
-    <section id="adminRevenuePanel" class="hidden bg-emerald-950 text-white rounded-2xl shadow-md p-4 sm:p-5 space-y-4">
+    <!-- Admin Revenue & DB Diagnostics Panel -->
+    <section id="adminRevenuePanel" class="hidden bg-emerald-950 text-white rounded-2xl shadow-md p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-800 pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-semibold text-amber-300">สรุปรายได้เฉพาะแอดมิน</h2>
-          <p class="text-xs text-emerald-200">ซ่อนจากลูกค้าทั่วไป • ประจำวันที่ <span id="revDateLabel">-</span></p>
+          <h2 class="text-base font-semibold text-amber-300">สรุปรายได้เฉพาะแอดมิน</h2>
+          <p class="text-xs text-emerald-200">ซ่อนจากลูกค้าทั่วไป • วันที่ <span id="revDateLabel">-</span></p>
         </div>
-        <button id="btnChangePin" class="text-xs bg-emerald-800 hover:bg-emerald-700 text-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-700">
-          เปลี่ยน PIN แอดมิน
-        </button>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnInspectDb" class="text-xs bg-sky-800 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg border border-sky-600">
+            ตรวจโหนด Firebase
+          </button>
+          <button id="btnChangePin" class="text-xs bg-emerald-800 hover:bg-emerald-700 text-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-700">
+            เปลี่ยน PIN
+          </button>
+        </div>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
           <div class="text-xs text-emerald-200">ยอดรวมทั้งหมด</div>
           <div id="revTotal" class="text-xl font-bold text-amber-300 mt-0.5">฿0</div>
-          <div class="text-[11px] text-emerald-300">จองแล้ว <span id="revSlotCount">0</span> / 46 ล็อค</div>
+          <div class="text-[11px] text-emerald-300">จอง <span id="revSlotCount">0</span> / 46 ล็อค</div>
         </div>
         <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
           <div class="text-xs text-emerald-200">จ่ายครบแล้ว</div>
@@ -98,85 +102,80 @@
       </div>
 
       <div id="revByZone" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+
+      <div id="dbInspectBox" class="hidden bg-black/40 border border-emerald-700 rounded-xl p-3 text-xs font-mono text-emerald-100 whitespace-pre-wrap break-all"></div>
     </section>
 
-    <!-- Visual Campsite Map Matching Reference Image -->
-    <section class="map-board rounded-3xl border-4 border-emerald-800/80 shadow-lg p-3 sm:p-5 overflow-x-auto">
-      <div class="min-w-[780px] space-y-3">
+    <!-- Parking Banner -->
+    <div class="bg-slate-700 text-white rounded-2xl py-2.5 px-4 text-center font-semibold text-sm shadow border-2 border-dashed border-slate-300">
+      🅿️ ลานจอดรถ (งดเคลื่อนย้ายรถหลัง 20.00 น.)
+    </div>
 
-        <!-- Top & Middle Grid: Left (Parking + Zone B) | Center (Facilities) | Right (Pine + Zone A) -->
-        <div class="grid grid-cols-12 gap-3 items-start">
+    <!-- Zone B Lawn -->
+    <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-600/30 p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌱 โซน B สนามหญ้า (15 ล็อค)</h2>
+        <span class="text-xs text-gray-500">Bg1–Bg15</span>
+      </div>
+      <div id="map-bg" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+    </section>
 
-          <!-- LEFT: Parking, Zone B Lawn, Zone B Riverside -->
-          <div class="col-span-5 space-y-3">
-            <div class="bg-slate-600/90 text-white rounded-xl py-2.5 px-4 text-center font-bold tracking-wide shadow border-2 border-dashed border-slate-200">
-              🅿️ ลานจอดรถ
-            </div>
+    <!-- Zone B Riverside -->
+    <section class="bg-white rounded-2xl shadow-sm border-2 border-sky-600/30 p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน B ริมน้ำ (5 ล็อค)</h2>
+        <span class="text-xs text-gray-500">Br1–Br5</span>
+      </div>
+      <div id="map-br" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+    </section>
 
-            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-emerald-700/40 shadow-sm">
-              <div class="text-center font-bold text-emerald-950 text-sm mb-2">โซน B สนามหญ้า</div>
-              <div id="map-bg" class="grid grid-cols-5 gap-1.5"></div>
-            </div>
+    <!-- Facilities Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-semibold">
+      <div class="bg-amber-100 border border-amber-400 rounded-xl p-2 text-amber-950">🏠 เช็กอิน / บ้านพัก</div>
+      <div class="bg-rose-50 border border-rose-300 rounded-xl p-2 text-rose-900">🚻 ห้องน้ำ ช-ญ</div>
+      <div class="bg-sky-50 border border-sky-300 rounded-xl p-2 text-sky-900">🚿 จุดอาบน้ำ</div>
+      <div class="bg-amber-200/80 border border-amber-600 rounded-xl p-2 text-amber-950">🛖 ศาลาพักผ่อน</div>
+    </section>
 
-            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-sky-700/40 shadow-sm">
-              <div class="text-center font-bold text-sky-950 text-sm mb-2">โซน B ริมน้ำ</div>
-              <div id="map-br" class="grid grid-cols-5 gap-1.5"></div>
-            </div>
-          </div>
-
-          <!-- CENTER: Facilities & Path -->
-          <div class="col-span-2 flex flex-col items-center justify-between gap-2.5 pt-2">
-            <div class="w-full bg-amber-100 border-2 border-amber-700 rounded-xl p-2 text-center shadow-sm">
-              <div class="text-lg">🏠</div>
-              <div class="text-[11px] font-bold text-amber-950">เช็กอิน / บ้านพัก</div>
-            </div>
-            <div class="w-full bg-rose-50 border-2 border-rose-300 rounded-xl p-2 text-center shadow-sm">
-              <div class="text-sm">🚻</div>
-              <div class="text-[11px] font-bold text-rose-900">ห้องน้ำ ช-ญ</div>
-            </div>
-            <div class="w-full bg-sky-50 border-2 border-sky-300 rounded-xl p-2 text-center shadow-sm">
-              <div class="text-sm">🚿</div>
-              <div class="text-[11px] font-bold text-sky-900">จุดอาบน้ำ</div>
-            </div>
-            <div class="w-full bg-amber-200/90 border-2 border-amber-800 rounded-xl p-2 text-center shadow-sm mt-6">
-              <div class="text-sm">🛖</div>
-              <div class="text-[11px] font-bold text-amber-950">ศาลาพักผ่อน</div>
-            </div>
-          </div>
-
-          <!-- RIGHT: Pine Zone (Exact map order), Zone A Chamchuri, Zone A Riverside -->
-          <div class="col-span-5 space-y-3">
-            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-emerald-800/50 shadow-sm">
-              <div class="text-center font-bold text-emerald-950 text-sm mb-2">🌲 โซนป่าสน</div>
-              <div class="space-y-1.5">
-                <div id="map-ps-top" class="grid grid-cols-5 gap-1.5"></div>
-                <div id="map-ps-bottom" class="grid grid-cols-5 gap-1.5"></div>
-              </div>
-            </div>
-
-            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-lime-800/40 shadow-sm">
-              <div class="text-center font-bold text-emerald-950 text-sm mb-2">🌳 โซน A จามจุรี</div>
-              <div class="space-y-1.5">
-                <div id="map-aj-top" class="grid grid-cols-6 gap-1.5"></div>
-                <div id="map-aj-bottom" class="grid grid-cols-6 gap-1.5"></div>
-              </div>
-            </div>
-
-            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-sky-700/40 shadow-sm">
-              <div class="text-center font-bold text-sky-950 text-sm mb-2">โซน A ริมน้ำ</div>
-              <div id="map-ar" class="grid grid-cols-4 gap-1.5"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom River Banner -->
-        <div class="bg-sky-600/90 border-2 border-sky-200 text-white rounded-2xl py-3 px-5 flex items-center justify-between shadow-inner">
-          <div class="text-xs sm:text-sm font-medium">🌊 ระวังขอบตลิ่ง • งดใช้เสียงหลัง 22.00 น.</div>
-          <div class="text-lg sm:text-2xl font-extrabold tracking-widest drop-shadow">แม่น้ำภาชี</div>
-          <div class="text-xs sm:text-sm font-medium">🛶 พายเรือคายัค</div>
-        </div>
+    <!-- Pine Zone (Exact Reference Map Order: PS1,PS2,PS3,PS9,PS10 / PS4,PS5,PS6,PS7,PS8) -->
+    <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-800/40 p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌲 โซนป่าสน (10 ล็อค)</h2>
+        <span class="text-xs text-gray-500">แถวบน PS1–3, 9–10 • แถวล่าง PS4–8</span>
+      </div>
+      <div class="space-y-1.5 sm:space-y-2">
+        <div id="map-ps-top" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
+        <div id="map-ps-bottom" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
       </div>
     </section>
+
+    <!-- Zone A Chamchuri -->
+    <section class="bg-white rounded-2xl shadow-sm border-2 border-lime-700/40 p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌳 โซน A จามจุรี (12 ล็อค)</h2>
+        <span class="text-xs text-gray-500">Aj1–Aj12</span>
+      </div>
+      <div class="space-y-1.5 sm:space-y-2">
+        <div id="map-aj-top" class="grid grid-cols-6 gap-1.5 sm:gap-2"></div>
+        <div id="map-aj-bottom" class="grid grid-cols-6 gap-1.5 sm:gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Zone A Riverside -->
+    <section class="bg-white rounded-2xl shadow-sm border-2 border-sky-700/40 p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน A ริมน้ำ (4 ล็อค)</h2>
+        <span class="text-xs text-gray-500">Ar1–Ar4</span>
+      </div>
+      <div id="map-ar" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
+    </section>
+
+    <!-- River Banner -->
+    <div class="bg-sky-600 text-white rounded-2xl py-3 px-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold shadow">
+      <span>🌊 ระวังขอบตลิ่ง • งดใช้เสียงหลัง 22.00 น.</span>
+      <span class="text-base sm:text-lg font-extrabold tracking-wider">แม่น้ำภาชี</span>
+      <span>🛶 พายเรือคายัค</span>
+    </div>
 
     <!-- Admin Booking Table -->
     <section id="adminListSection" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-4">
@@ -260,7 +259,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const DB_URL = "https://saithan-camp-default-rtdb.firebaseio.com/";
     const app = initializeApp({ databaseURL: DB_URL });
@@ -318,8 +317,8 @@
       if (typeof raw === "boolean") return { booked: raw, customer: "", price: 0, paymentStatus: "paid" };
       if (typeof raw === "string") return { booked: raw.length > 0, customer: raw, price: 0, paymentStatus: "paid" };
       return {
-        booked: raw.booked !== undefined ? Boolean(raw.booked) : Boolean(raw.customer || raw.price),
-        customer: raw.customer || "",
+        booked: raw.booked !== undefined ? Boolean(raw.booked) : Boolean(raw.customer || raw.price || raw.status === "booked"),
+        customer: raw.customer || raw.name || "",
         price: Number(raw.price) || 0,
         paymentStatus: raw.paymentStatus || "paid",
       };
@@ -347,10 +346,10 @@
         }
 
         const btn = document.createElement("button");
-        btn.className = `slot-tile border-2 rounded-lg p-1.5 text-center shadow-sm ${cls}`;
+        btn.className = `slot-tile border-2 rounded-lg py-1.5 px-1 text-center shadow-sm ${cls}`;
         btn.innerHTML = `
           <div class="text-[11px] sm:text-xs font-bold leading-tight">${slotId}</div>
-          <div class="text-[9px] opacity-90 leading-tight">${isAdmin && d.booked ? formatBath(d.price) : tag}</div>
+          <div class="text-[9px] opacity-90 leading-tight truncate">${isAdmin && d.booked ? formatBath(d.price) : tag}</div>
         `;
         btn.addEventListener("click", () => {
           if (!isAdmin) {
@@ -450,21 +449,36 @@
 
       const [y, m, d] = dateStr.split("-");
       const altDate = `${d}-${m}-${y}`;
+      const thaiDate = `${d}-${m}-${Number(y) + 543}`;
       const buckets = {};
+      const matchedPaths = [];
 
       const paths = [
         `bookings/${dateStr}`,
         `bookings/${altDate}`,
+        `bookings/${thaiDate}`,
         `slots/${dateStr}`,
+        `reservations/${dateStr}`,
+        dateStr,
       ];
 
       paths.forEach((p, idx) => {
         const u = onValue(ref(db, p), (snap) => {
-          buckets[idx] = snap.val() || {};
-          // Merge primary first, then fallbacks if missing
-          currentBookings = Object.assign({}, buckets[2], buckets[1], buckets[0]);
+          const val = snap.val();
+          buckets[idx] = (val && typeof val === "object") ? val : {};
+          if (val && Object.keys(val).length > 0 && !matchedPaths.includes(p)) {
+            matchedPaths.push(p);
+          }
+          currentBookings = Object.assign(
+            {},
+            buckets[5], buckets[4], buckets[3], buckets[2], buckets[1], buckets[0]
+          );
           badge.textContent = "ซิงค์เรียลไทม์แล้ว";
+          document.getElementById("matchedPathLabel").textContent =
+            matchedPaths.length ? `แหล่งข้อมูล: ${matchedPaths.join(", ")}` : "ไม่พบข้อมูลในวันที่เลือก";
           renderAll();
+        }, () => {
+          badge.textContent = "อ่าน Firebase ไม่ได้ (ตรวจ Rules)";
         });
         unsubs.push(u);
       });
@@ -510,6 +524,27 @@
       }
     });
     document.getElementById("btnAdminLock").addEventListener("click", () => setAdminMode(false));
+
+    document.getElementById("btnInspectDb").addEventListener("click", async () => {
+      const box = document.getElementById("dbInspectBox");
+      box.classList.remove("hidden");
+      box.textContent = "กำลังตรวจโครงสร้างโหนดใน Firebase...";
+      try {
+        const snap = await get(ref(db, "/"));
+        const data = snap.val();
+        if (!data) {
+          box.textContent = "ฐานข้อมูลว่างเปล่า หรือ Security Rules ปิดการอ่าน (ตรวจสอบ Rules ใน Firebase Console)";
+          return;
+        }
+        const keys = Object.keys(data);
+        const bookingsDates = data.bookings ? Object.keys(data.bookings) : [];
+        box.textContent =
+          `โหนดชั้นบนสุด: ${keys.join(", ") || "-"}\n` +
+          `วันที่ใต้ bookings: ${bookingsDates.join(", ") || "-"}`;
+      } catch (err) {
+        box.textContent = `ตรวจไม่ได้: ${err.message}`;
+      }
+    });
 
     document.getElementById("btnChangePin").addEventListener("click", () => {
       const next = prompt("ตั้งรหัส PIN แอดมินใหม่ (4 หลัก):", adminPin);
