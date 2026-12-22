@@ -83,7 +83,7 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
-          <div class="text-xs text-emerald-200">ยอดรวมทั้งหมด</div>
+          <div class="text-xs text-emerald-200">ยอดรวมประเมิน</div>
           <div id="revTotal" class="text-xl font-bold text-amber-300 mt-0.5">฿0</div>
           <div class="text-[11px] text-emerald-300">จอง <span id="revSlotCount">0</span> / 46 ล็อค</div>
         </div>
@@ -137,7 +137,7 @@
       <div class="bg-amber-200/80 border border-amber-600 rounded-xl p-2 text-amber-950">🛖 ศาลาพักผ่อน</div>
     </section>
 
-    <!-- Pine Zone (Exact Reference Map Order: PS1,PS2,PS3,PS9,PS10 / PS4,PS5,PS6,PS7,PS8) -->
+    <!-- Pine Zone -->
     <section class="bg-white rounded-2xl shadow-sm border-2 border-emerald-800/40 p-3.5 space-y-2.5">
       <div class="flex items-center justify-between">
         <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌲 โซนป่าสน (10 ล็อค)</h2>
@@ -181,14 +181,14 @@
     <section id="adminListSection" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 class="font-semibold text-emerald-950">รายการจองของวันที่เลือก</h3>
-        <button id="btnClearDate" class="text-xs text-rose-600 hover:underline">ล้างข้อมูลทั้งวันนี้</button>
+        <span class="text-xs text-gray-500">แตะล็อคหรือปุ่มแก้ไขเพื่อใส่ราคา/สถานะ</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs sm:text-sm border-collapse">
           <thead>
             <tr class="border-b border-emerald-100 text-emerald-900 bg-emerald-50/70">
               <th class="py-2 px-3">ล็อค</th>
-              <th class="py-2 px-3">ลูกค้า / โน้ต</th>
+              <th class="py-2 px-3">ลูกค้า / โน้ตเดิม</th>
               <th class="py-2 px-3">สถานะ</th>
               <th class="py-2 px-3 text-right">ราคา (บาท)</th>
               <th class="py-2 px-3 text-center">จัดการ</th>
@@ -217,7 +217,10 @@
   <div id="bookingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b pb-2.5">
-        <h3 id="modalSlotTitle" class="text-base font-bold text-emerald-950">จัดการล็อค</h3>
+        <div>
+          <h3 id="modalSlotTitle" class="text-base font-bold text-emerald-950">จัดการล็อค</h3>
+          <p id="modalLegacyMeta" class="text-[11px] text-gray-500"></p>
+        </div>
         <button id="btnCloseBookingModal" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
       </div>
       <div class="space-y-3 text-sm">
@@ -259,7 +262,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const DB_URL = "https://saithan-camp-default-rtdb.firebaseio.com/";
     const app = initializeApp({ databaseURL: DB_URL });
@@ -302,26 +305,53 @@
       return "อื่นๆ";
     }
 
-    function lookupSlotRaw(mapObj, slotId) {
-      if (!mapObj) return undefined;
-      if (mapObj[slotId] !== undefined) return mapObj[slotId];
-      const lower = slotId.toLowerCase();
-      if (mapObj[lower] !== undefined) return mapObj[lower];
-      const upper = slotId.toUpperCase();
-      if (mapObj[upper] !== undefined) return mapObj[upper];
-      return undefined;
+    function lookupSlotEntry(mapObj, slotId) {
+      if (!mapObj) return { key: slotId, raw: undefined };
+      const candidates = [slotId, slotId.toLowerCase(), slotId.toUpperCase()];
+      for (const c of candidates) {
+        if (mapObj[c] !== undefined) return { key: c, raw: mapObj[c] };
+      }
+      return { key: slotId, raw: undefined };
+    }
+
+    function inferPriceFromNote(note = "") {
+      const depositMatch = note.match(/มัดจำ\s*(\d+)/);
+      const dueMatch = note.match(/ค้าง\s*(\d+)/);
+      if (depositMatch || dueMatch) {
+        return (Number(depositMatch?.[1]) || 0) + (Number(dueMatch?.[1]) || 0);
+      }
+      return 0;
     }
 
     function normalizeSlotData(raw) {
-      if (!raw) return { booked: false, customer: "", price: 0, paymentStatus: "paid" };
-      if (typeof raw === "boolean") return { booked: raw, customer: "", price: 0, paymentStatus: "paid" };
-      if (typeof raw === "string") return { booked: raw.length > 0, customer: raw, price: 0, paymentStatus: "paid" };
-      return {
-        booked: raw.booked !== undefined ? Boolean(raw.booked) : Boolean(raw.customer || raw.price || raw.status === "booked"),
-        customer: raw.customer || raw.name || "",
-        price: Number(raw.price) || 0,
-        paymentStatus: raw.paymentStatus || "paid",
-      };
+      if (!raw) return { booked: false, customer: "", note: "", pax: "", phone: "", price: 0, paymentStatus: "paid" };
+      if (typeof raw === "boolean") return { booked: raw, customer: "", note: "", pax: "", phone: "", price: 0, paymentStatus: "paid" };
+      if (typeof raw === "string") return { booked: raw.trim().length > 0, customer: raw, note: "", pax: "", phone: "", price: 0, paymentStatus: "paid" };
+
+      const legacyName = (raw.name || "").trim();
+      const note = (raw.note || "").trim();
+      const pax = (raw.pax || "").trim();
+      const phone = (raw.phone || "").trim();
+
+      const hasLegacyBooking = Boolean(legacyName || note || pax || phone);
+      const booked = raw.booked !== undefined
+        ? Boolean(raw.booked)
+        : (hasLegacyBooking || raw.status === "booked");
+
+      const displayCustomer = raw.customer || legacyName || "";
+      const explicitPrice = raw.price !== undefined && raw.price !== null && raw.price !== ""
+        ? Number(raw.price) || 0
+        : null;
+      const inferredPrice = inferPriceFromNote(note);
+      const price = explicitPrice !== null ? explicitPrice : inferredPrice;
+
+      let paymentStatus = raw.paymentStatus;
+      if (!paymentStatus) {
+        if (/ค้าง|มัดจำ/.test(note)) paymentStatus = "deposit";
+        else paymentStatus = "paid";
+      }
+
+      return { booked, customer: displayCustomer, note, pax, phone, price, paymentStatus };
     }
 
     function formatBath(n) {
@@ -332,7 +362,8 @@
       const el = document.getElementById(containerId);
       el.innerHTML = "";
       slots.forEach((slotId) => {
-        const d = normalizeSlotData(lookupSlotRaw(currentBookings, slotId));
+        const { raw } = lookupSlotEntry(currentBookings, slotId);
+        const d = normalizeSlotData(raw);
         const isPending = d.booked && d.paymentStatus !== "paid";
 
         let cls = "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700";
@@ -349,7 +380,7 @@
         btn.className = `slot-tile border-2 rounded-lg py-1.5 px-1 text-center shadow-sm ${cls}`;
         btn.innerHTML = `
           <div class="text-[11px] sm:text-xs font-bold leading-tight">${slotId}</div>
-          <div class="text-[9px] opacity-90 leading-tight truncate">${isAdmin && d.booked ? formatBath(d.price) : tag}</div>
+          <div class="text-[9px] opacity-90 leading-tight truncate">${isAdmin && d.booked ? (d.price ? formatBath(d.price) : (d.customer || tag)) : tag}</div>
         `;
         btn.addEventListener("click", () => {
           if (!isAdmin) {
@@ -375,7 +406,8 @@
       tbody.innerHTML = "";
 
       ALL_SLOTS.forEach((slotId) => {
-        const d = normalizeSlotData(lookupSlotRaw(currentBookings, slotId));
+        const { raw } = lookupSlotEntry(currentBookings, slotId);
+        const d = normalizeSlotData(raw);
         if (!d.booked) { free++; return; }
         booked++;
         const price = Number(d.price) || 0;
@@ -390,10 +422,12 @@
           ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">มัดจำ</span>`
           : `<span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">ค้างชำระ</span>`;
 
+        const detailText = [d.customer, d.pax, d.phone, d.note].filter(Boolean).join(" • ");
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="py-2 px-3 font-semibold">${slotId}</td>
-          <td class="py-2 px-3">${d.customer || "-"}</td>
+          <td class="py-2 px-3 max-w-[240px] truncate" title="${detailText}">${detailText || "-"}</td>
           <td class="py-2 px-3">${badge}</td>
           <td class="py-2 px-3 text-right font-semibold">${formatBath(price)}</td>
           <td class="py-2 px-3 text-center">
@@ -478,7 +512,7 @@
             matchedPaths.length ? `แหล่งข้อมูล: ${matchedPaths.join(", ")}` : "ไม่พบข้อมูลในวันที่เลือก";
           renderAll();
         }, () => {
-          badge.textContent = "อ่าน Firebase ไม่ได้ (ตรวจ Rules)";
+          badge.textContent = "อ่าน Firebase ไม่ได้";
         });
         unsubs.push(u);
       });
@@ -486,8 +520,11 @@
 
     function openBookingModal(slotId) {
       selectedSlot = slotId;
-      const d = normalizeSlotData(lookupSlotRaw(currentBookings, slotId));
+      const { raw } = lookupSlotEntry(currentBookings, slotId);
+      const d = normalizeSlotData(raw);
       document.getElementById("modalSlotTitle").textContent = `จัดการล็อค ${slotId} (${getZoneName(slotId)})`;
+      const meta = [d.pax && `จำนวน: ${d.pax}`, d.phone && `โทร: ${d.phone}`, d.note && `โน้ตเดิม: ${d.note}`].filter(Boolean).join(" • ");
+      document.getElementById("modalLegacyMeta").textContent = meta || "อัปเดตสถานะและราคาเข้า Firebase ทันที";
       document.getElementById("inputBooked").value = d.booked ? "booked" : "free";
       document.getElementById("inputCustomer").value = d.customer;
       document.getElementById("inputPrice").value = d.price || "";
@@ -533,7 +570,7 @@
         const snap = await get(ref(db, "/"));
         const data = snap.val();
         if (!data) {
-          box.textContent = "ฐานข้อมูลว่างเปล่า หรือ Security Rules ปิดการอ่าน (ตรวจสอบ Rules ใน Firebase Console)";
+          box.textContent = "ฐานข้อมูลว่างเปล่า หรือ Rules ปิดการอ่าน";
           return;
         }
         const keys = Object.keys(data);
@@ -560,12 +597,15 @@
 
     document.getElementById("btnSaveBooking").addEventListener("click", async () => {
       if (!selectedSlot) return;
+      const { key } = lookupSlotEntry(currentBookings, selectedSlot);
+      const targetKey = key || selectedSlot;
+      const slotRef = ref(db, `bookings/${currentDate}/${targetKey}`);
       const booked = document.getElementById("inputBooked").value === "booked";
-      const slotRef = ref(db, `bookings/${currentDate}/${selectedSlot}`);
+
       if (!booked) {
         await remove(slotRef);
       } else {
-        await set(slotRef, {
+        await update(slotRef, {
           booked: true,
           customer: document.getElementById("inputCustomer").value.trim(),
           price: Math.max(0, Number(document.getElementById("inputPrice").value) || 0),
@@ -578,14 +618,9 @@
 
     document.getElementById("btnFreeSlot").addEventListener("click", async () => {
       if (!selectedSlot) return;
-      await remove(ref(db, `bookings/${currentDate}/${selectedSlot}`));
+      const { key } = lookupSlotEntry(currentBookings, selectedSlot);
+      await remove(ref(db, `bookings/${currentDate}/${key || selectedSlot}`));
       document.getElementById("bookingModal").classList.add("hidden");
-    });
-
-    document.getElementById("btnClearDate").addEventListener("click", async () => {
-      if (confirm(`ล้างข้อมูลการจองทั้งหมดของวันที่ ${currentDate}?`)) {
-        await remove(ref(db, `bookings/${currentDate}`));
-      }
     });
 
     subscribeDate(currentDate);
