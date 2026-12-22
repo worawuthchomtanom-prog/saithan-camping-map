@@ -57,14 +57,14 @@
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium pt-1 border-t border-emerald-50">
         <div class="flex flex-wrap items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">46</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> จองแล้ว (<span id="countBooked">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
         </div>
         <span id="matchedPathLabel" class="text-[11px] text-gray-500"></span>
       </div>
     </section>
 
-    <!-- Admin Revenue & DB Diagnostics Panel -->
+    <!-- Admin Revenue Panel -->
     <section id="adminRevenuePanel" class="hidden bg-emerald-950 text-white rounded-2xl shadow-md p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-800 pb-3">
         <div>
@@ -83,16 +83,16 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
-          <div class="text-xs text-emerald-200">ยอดรวมประเมิน</div>
+          <div class="text-xs text-emerald-200">ยอดรวมทั้งหมด</div>
           <div id="revTotal" class="text-xl font-bold text-amber-300 mt-0.5">฿0</div>
           <div class="text-[11px] text-emerald-300">จอง <span id="revSlotCount">0</span> / 46 ล็อค</div>
         </div>
         <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
-          <div class="text-xs text-emerald-200">จ่ายครบแล้ว</div>
+          <div class="text-xs text-emerald-200">รับเงินแล้ว (มัดจำ+ครบ)</div>
           <div id="revPaid" class="text-xl font-bold text-emerald-300 mt-0.5">฿0</div>
         </div>
         <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
-          <div class="text-xs text-emerald-200">มัดจำ / ค้างชำระ</div>
+          <div class="text-xs text-emerald-200">ยอดคงค้างรวม</div>
           <div id="revPending" class="text-xl font-bold text-rose-300 mt-0.5">฿0</div>
         </div>
         <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
@@ -102,7 +102,6 @@
       </div>
 
       <div id="revByZone" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
-
       <div id="dbInspectBox" class="hidden bg-black/40 border border-emerald-700 rounded-xl p-3 text-xs font-mono text-emerald-100 whitespace-pre-wrap break-all"></div>
     </section>
 
@@ -180,18 +179,19 @@
     <!-- Admin Booking Table -->
     <section id="adminListSection" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h3 class="font-semibold text-emerald-950">รายการจองของวันที่เลือก</h3>
-        <span class="text-xs text-gray-500">แตะล็อคหรือปุ่มแก้ไขเพื่อใส่ราคา/สถานะ</span>
+        <h3 class="font-semibold text-emerald-950">รายการจอง ยอดมัดจำ และยอดค้างของวันที่เลือก</h3>
+        <span class="text-xs text-gray-500">แตะล็อคหรือปุ่มแก้ไขเพื่อปรับยอด</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs sm:text-sm border-collapse">
           <thead>
             <tr class="border-b border-emerald-100 text-emerald-900 bg-emerald-50/70">
-              <th class="py-2 px-3">ล็อค</th>
-              <th class="py-2 px-3">ลูกค้า / โน้ตเดิม</th>
-              <th class="py-2 px-3">สถานะ</th>
-              <th class="py-2 px-3 text-right">ราคา (บาท)</th>
-              <th class="py-2 px-3 text-center">จัดการ</th>
+              <th class="py-2 px-2.5">ล็อค</th>
+              <th class="py-2 px-2.5">ลูกค้า / โน้ต</th>
+              <th class="py-2 px-2.5 text-right">ราคาเต็ม</th>
+              <th class="py-2 px-2.5 text-right">จ่ายแล้ว</th>
+              <th class="py-2 px-2.5 text-right">คงค้าง</th>
+              <th class="py-2 px-2.5 text-center">จัดการ</th>
             </tr>
           </thead>
           <tbody id="adminBookingTableBody" class="divide-y divide-gray-100"></tbody>
@@ -213,7 +213,7 @@
     </div>
   </div>
 
-  <!-- Booking Modal -->
+  <!-- Booking Modal (Total / Paid / Balance in one slot) -->
   <div id="bookingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -223,33 +223,42 @@
         </div>
         <button id="btnCloseBookingModal" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
       </div>
+
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">สถานะ</label>
+          <label class="block text-xs font-medium text-gray-700 mb-1">สถานะล็อค</label>
           <select id="inputBooked" class="w-full border rounded-xl px-3 py-2">
             <option value="free">ว่าง (เขียว)</option>
-            <option value="booked">จองแล้ว (แดง/เหลือง)</option>
+            <option value="booked">จองแล้ว (เหลือง=ค้างจ่าย / แดง=จ่ายครบ)</option>
           </select>
         </div>
+
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">ชื่อลูกค้า / โน้ต</label>
-          <input type="text" id="inputCustomer" placeholder="เช่น คุณแนน • เช่าแอร์" class="w-full border rounded-xl px-3 py-2" />
+          <label class="block text-xs font-medium text-gray-700 mb-1">ชื่อลูกค้า / รายการเช่า</label>
+          <input type="text" id="inputCustomer" placeholder="เช่น คุณแนน • เช่าเต็นท์" class="w-full border rounded-xl px-3 py-2" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+
+        <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">ราคา (บาท)</label>
-            <input type="number" id="inputPrice" min="0" step="10" class="w-full border rounded-xl px-3 py-2" />
+            <label class="block text-xs font-medium text-gray-700 mb-1">ราคาเต็ม</label>
+            <input type="number" id="inputTotalPrice" min="0" step="10" placeholder="600" class="w-full border rounded-xl px-2.5 py-2" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">การชำระเงิน</label>
-            <select id="inputPaymentStatus" class="w-full border rounded-xl px-3 py-2">
-              <option value="paid">จ่ายครบแล้ว</option>
-              <option value="deposit">มัดจำแล้ว</option>
-              <option value="unpaid">ค้างชำระหน้าลาน</option>
-            </select>
+            <label class="block text-xs font-medium text-emerald-800 mb-1">มัดจำ/จ่ายแล้ว</label>
+            <input type="number" id="inputPaidAmount" min="0" step="10" placeholder="200" class="w-full border border-emerald-300 rounded-xl px-2.5 py-2" />
           </div>
+          <div>
+            <label class="block text-xs font-medium text-rose-700 mb-1">ยอดคงค้าง</label>
+            <input type="number" id="inputBalanceDue" min="0" step="10" placeholder="400" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl px-2.5 py-2 font-semibold" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-gray-500 bg-slate-50 rounded-xl px-3 py-2">
+          <span id="calcHint">ระบบคำนวณคงค้างอัตโนมัติเมื่อแก้ราคาเต็ม/จ่ายแล้ว</span>
+          <button type="button" id="btnFullPaid" class="text-emerald-700 font-semibold hover:underline">จ่ายครบแล้ว</button>
         </div>
       </div>
+
       <div class="flex items-center justify-between pt-2">
         <button id="btnFreeSlot" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-emerald-50 text-emerald-800 font-semibold">คืนสถานะว่าง</button>
         <div class="flex gap-2">
@@ -314,44 +323,41 @@
       return { key: slotId, raw: undefined };
     }
 
-    function inferPriceFromNote(note = "") {
+    function parseNoteAmounts(note = "") {
       const depositMatch = note.match(/มัดจำ\s*(\d+)/);
       const dueMatch = note.match(/ค้าง\s*(\d+)/);
-      if (depositMatch || dueMatch) {
-        return (Number(depositMatch?.[1]) || 0) + (Number(dueMatch?.[1]) || 0);
-      }
-      return 0;
+      const deposit = depositMatch ? Number(depositMatch[1]) : 0;
+      const due = dueMatch ? Number(dueMatch[1]) : 0;
+      return { deposit, due, hasNoteAmount: Boolean(depositMatch || dueMatch) };
     }
 
     function normalizeSlotData(raw) {
-      if (!raw) return { booked: false, customer: "", note: "", pax: "", phone: "", price: 0, paymentStatus: "paid" };
-      if (typeof raw === "boolean") return { booked: raw, customer: "", note: "", pax: "", phone: "", price: 0, paymentStatus: "paid" };
-      if (typeof raw === "string") return { booked: raw.trim().length > 0, customer: raw, note: "", pax: "", phone: "", price: 0, paymentStatus: "paid" };
+      if (!raw) return { booked: false, customer: "", note: "", pax: "", phone: "", totalPrice: 0, paidAmount: 0, balanceDue: 0 };
+      if (typeof raw === "boolean") return { booked: raw, customer: "", note: "", pax: "", phone: "", totalPrice: 0, paidAmount: 0, balanceDue: 0 };
+      if (typeof raw === "string") return { booked: raw.trim().length > 0, customer: raw, note: "", pax: "", phone: "", totalPrice: 0, paidAmount: 0, balanceDue: 0 };
 
       const legacyName = (raw.name || "").trim();
       const note = (raw.note || "").trim();
       const pax = (raw.pax || "").trim();
       const phone = (raw.phone || "").trim();
-
       const hasLegacyBooking = Boolean(legacyName || note || pax || phone);
-      const booked = raw.booked !== undefined
-        ? Boolean(raw.booked)
-        : (hasLegacyBooking || raw.status === "booked");
+      const booked = raw.booked !== undefined ? Boolean(raw.booked) : (hasLegacyBooking || raw.status === "booked");
+      const customer = raw.customer || legacyName || "";
 
-      const displayCustomer = raw.customer || legacyName || "";
-      const explicitPrice = raw.price !== undefined && raw.price !== null && raw.price !== ""
-        ? Number(raw.price) || 0
-        : null;
-      const inferredPrice = inferPriceFromNote(note);
-      const price = explicitPrice !== null ? explicitPrice : inferredPrice;
+      const parsed = parseNoteAmounts(note);
+      const hasExplicitTotal = raw.totalPrice !== undefined || raw.price !== undefined;
+      const hasExplicitPaid = raw.paidAmount !== undefined;
+      const hasExplicitDue = raw.balanceDue !== undefined;
 
-      let paymentStatus = raw.paymentStatus;
-      if (!paymentStatus) {
-        if (/ค้าง|มัดจำ/.test(note)) paymentStatus = "deposit";
-        else paymentStatus = "paid";
+      let totalPrice = hasExplicitTotal ? (Number(raw.totalPrice ?? raw.price) || 0) : (parsed.hasNoteAmount ? parsed.deposit + parsed.due : 0);
+      let paidAmount = hasExplicitPaid ? (Number(raw.paidAmount) || 0) : (parsed.hasNoteAmount ? parsed.deposit : (raw.paymentStatus === "paid" ? totalPrice : 0));
+      let balanceDue = hasExplicitDue ? (Number(raw.balanceDue) || 0) : (parsed.hasNoteAmount ? parsed.due : Math.max(0, totalPrice - paidAmount));
+
+      if (totalPrice === 0 && (paidAmount > 0 || balanceDue > 0)) {
+        totalPrice = paidAmount + balanceDue;
       }
 
-      return { booked, customer: displayCustomer, note, pax, phone, price, paymentStatus };
+      return { booked, customer, note, pax, phone, totalPrice, paidAmount, balanceDue };
     }
 
     function formatBath(n) {
@@ -364,13 +370,13 @@
       slots.forEach((slotId) => {
         const { raw } = lookupSlotEntry(currentBookings, slotId);
         const d = normalizeSlotData(raw);
-        const isPending = d.booked && d.paymentStatus !== "paid";
+        const hasDue = d.booked && d.balanceDue > 0;
 
         let cls = "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700";
         let tag = "ว่าง";
-        if (isPending) {
+        if (hasDue) {
           cls = "bg-amber-400 hover:bg-amber-500 text-emerald-950 border-amber-600";
-          tag = d.paymentStatus === "deposit" ? "มัดจำ" : "ค้าง";
+          tag = `ค้าง ${d.balanceDue}`;
         } else if (d.booked) {
           cls = "bg-rose-500 hover:bg-rose-600 text-white border-rose-700";
           tag = "จอง";
@@ -380,7 +386,7 @@
         btn.className = `slot-tile border-2 rounded-lg py-1.5 px-1 text-center shadow-sm ${cls}`;
         btn.innerHTML = `
           <div class="text-[11px] sm:text-xs font-bold leading-tight">${slotId}</div>
-          <div class="text-[9px] opacity-90 leading-tight truncate">${isAdmin && d.booked ? (d.price ? formatBath(d.price) : (d.customer || tag)) : tag}</div>
+          <div class="text-[9px] opacity-90 leading-tight truncate">${isAdmin && d.booked ? (d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || tag)) : tag}</div>
         `;
         btn.addEventListener("click", () => {
           if (!isAdmin) {
@@ -394,7 +400,9 @@
     }
 
     function updateSummaryAndTable() {
-      let free = 0, booked = 0, pending = 0, total = 0, paid = 0, unpaid = 0;
+      let free = 0, booked = 0, paidSlots = 0, pendingSlots = 0;
+      let sumTotal = 0, sumPaid = 0, sumDue = 0;
+
       const zoneSums = {
         "โซนป่าสน": 0,
         "โซน B สนามหญ้า": 0,
@@ -410,27 +418,22 @@
         const d = normalizeSlotData(raw);
         if (!d.booked) { free++; return; }
         booked++;
-        const price = Number(d.price) || 0;
-        total += price;
-        if (d.paymentStatus === "paid") paid += price;
-        else { pending++; unpaid += price; }
-        zoneSums[getZoneName(slotId)] += price;
+        if (d.balanceDue > 0) pendingSlots++; else paidSlots++;
 
-        const badge = d.paymentStatus === "paid"
-          ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">จ่ายครบ</span>`
-          : d.paymentStatus === "deposit"
-          ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">มัดจำ</span>`
-          : `<span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">ค้างชำระ</span>`;
+        sumTotal += d.totalPrice;
+        sumPaid += d.paidAmount;
+        sumDue += d.balanceDue;
+        zoneSums[getZoneName(slotId)] += d.totalPrice;
 
         const detailText = [d.customer, d.pax, d.phone, d.note].filter(Boolean).join(" • ");
-
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="py-2 px-3 font-semibold">${slotId}</td>
-          <td class="py-2 px-3 max-w-[240px] truncate" title="${detailText}">${detailText || "-"}</td>
-          <td class="py-2 px-3">${badge}</td>
-          <td class="py-2 px-3 text-right font-semibold">${formatBath(price)}</td>
-          <td class="py-2 px-3 text-center">
+          <td class="py-2 px-2.5 font-semibold">${slotId}</td>
+          <td class="py-2 px-2.5 max-w-[200px] truncate" title="${detailText}">${detailText || "-"}</td>
+          <td class="py-2 px-2.5 text-right font-medium">${formatBath(d.totalPrice)}</td>
+          <td class="py-2 px-2.5 text-right text-emerald-700 font-semibold">${formatBath(d.paidAmount)}</td>
+          <td class="py-2 px-2.5 text-right ${d.balanceDue > 0 ? "text-rose-600 font-bold" : "text-gray-400"}">${formatBath(d.balanceDue)}</td>
+          <td class="py-2 px-2.5 text-center">
             <button data-edit="${slotId}" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-lg">แก้ไข</button>
           </td>
         `;
@@ -441,18 +444,18 @@
         b.addEventListener("click", () => openBookingModal(b.dataset.edit))
       );
       if (booked === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-400">ยังไม่มีรายการจองในวันที่เลือก</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-gray-400">ยังไม่มีรายการจองในวันที่เลือก</td></tr>`;
       }
 
       document.getElementById("countFree").textContent = free;
-      document.getElementById("countBooked").textContent = booked;
-      document.getElementById("countPending").textContent = pending;
+      document.getElementById("countPaidSlots").textContent = paidSlots;
+      document.getElementById("countPending").textContent = pendingSlots;
 
       document.getElementById("revDateLabel").textContent = currentDate;
-      document.getElementById("revTotal").textContent = formatBath(total);
-      document.getElementById("revPaid").textContent = formatBath(paid);
-      document.getElementById("revPending").textContent = formatBath(unpaid);
-      document.getElementById("revAvg").textContent = formatBath(booked ? Math.round(total / booked) : 0);
+      document.getElementById("revTotal").textContent = formatBath(sumTotal);
+      document.getElementById("revPaid").textContent = formatBath(sumPaid);
+      document.getElementById("revPending").textContent = formatBath(sumDue);
+      document.getElementById("revAvg").textContent = formatBath(booked ? Math.round(sumTotal / booked) : 0);
       document.getElementById("revSlotCount").textContent = booked;
 
       document.getElementById("revByZone").innerHTML = Object.entries(zoneSums)
@@ -518,17 +521,36 @@
       });
     }
 
+    const totalInput = document.getElementById("inputTotalPrice");
+    const paidInput = document.getElementById("inputPaidAmount");
+    const dueInput = document.getElementById("inputBalanceDue");
+
+    function recalcBalance() {
+      const t = Math.max(0, Number(totalInput.value) || 0);
+      const p = Math.max(0, Number(paidInput.value) || 0);
+      dueInput.value = Math.max(0, t - p);
+    }
+
+    totalInput.addEventListener("input", recalcBalance);
+    paidInput.addEventListener("input", recalcBalance);
+    document.getElementById("btnFullPaid").addEventListener("click", () => {
+      const t = Math.max(0, Number(totalInput.value) || 0);
+      paidInput.value = t;
+      dueInput.value = 0;
+    });
+
     function openBookingModal(slotId) {
       selectedSlot = slotId;
       const { raw } = lookupSlotEntry(currentBookings, slotId);
       const d = normalizeSlotData(raw);
       document.getElementById("modalSlotTitle").textContent = `จัดการล็อค ${slotId} (${getZoneName(slotId)})`;
       const meta = [d.pax && `จำนวน: ${d.pax}`, d.phone && `โทร: ${d.phone}`, d.note && `โน้ตเดิม: ${d.note}`].filter(Boolean).join(" • ");
-      document.getElementById("modalLegacyMeta").textContent = meta || "อัปเดตสถานะและราคาเข้า Firebase ทันที";
+      document.getElementById("modalLegacyMeta").textContent = meta || "กรอกราคาเต็มและยอดมัดจำ ระบบคิดยอดคงค้างให้";
       document.getElementById("inputBooked").value = d.booked ? "booked" : "free";
       document.getElementById("inputCustomer").value = d.customer;
-      document.getElementById("inputPrice").value = d.price || "";
-      document.getElementById("inputPaymentStatus").value = d.paymentStatus;
+      totalInput.value = d.totalPrice || "";
+      paidInput.value = d.paidAmount || "";
+      dueInput.value = d.balanceDue || 0;
       document.getElementById("bookingModal").classList.remove("hidden");
     }
 
@@ -605,11 +627,19 @@
       if (!booked) {
         await remove(slotRef);
       } else {
+        const totalPrice = Math.max(0, Number(totalInput.value) || 0);
+        const paidAmount = Math.max(0, Number(paidInput.value) || 0);
+        const balanceDue = Math.max(0, Number(dueInput.value) || 0);
+        const paymentStatus = balanceDue > 0 ? "deposit" : "paid";
+
         await update(slotRef, {
           booked: true,
           customer: document.getElementById("inputCustomer").value.trim(),
-          price: Math.max(0, Number(document.getElementById("inputPrice").value) || 0),
-          paymentStatus: document.getElementById("inputPaymentStatus").value,
+          totalPrice,
+          price: totalPrice,
+          paidAmount,
+          balanceDue,
+          paymentStatus,
           updatedAt: Date.now(),
         });
       }
