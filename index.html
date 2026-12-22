@@ -9,9 +9,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f3f6f2; color: #1f2937; }
-    .slot-btn { transition: transform 0.12s ease, box-shadow 0.12s ease; }
-    .slot-btn:active { transform: scale(0.96); }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(180deg, #dff0c8 0%, #eef7e3 45%, #d6ecf5 100%);
+      color: #1f2937;
+    }
+    .map-board {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,0.45), transparent 28%),
+        linear-gradient(180deg, #98cf74 0%, #b8de8d 56%, #88c8e3 56%, #6cb2d8 100%);
+    }
+    .slot-tile {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .slot-tile:hover { transform: translateY(-1px); }
+    .slot-tile:active { transform: scale(0.96); }
   </style>
 </head>
 <body class="min-h-screen pb-14">
@@ -21,7 +33,7 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-lg sm:text-xl font-bold tracking-wide">สายธารเพื่อนผึ้งแคมป์</h1>
-        <p class="text-xs text-emerald-200">ผังลานจองเรียลไทม์ 41 ล็อค • ริมแม่น้ำภาชี อ.สวนผึ้ง จ.ราชบุรี</p>
+        <p class="text-xs text-emerald-200">ผังลานจองเรียลไทม์ 46 ล็อค • แม่น้ำภาชี อ.สวนผึ้ง จ.ราชบุรี</p>
       </div>
       <div class="flex items-center gap-2">
         <button id="btnAdminToggle" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold text-sm px-3.5 py-1.5 rounded-lg shadow transition">
@@ -34,31 +46,31 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
 
     <!-- Date & Status Bar -->
-    <section class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-3">
-        <label for="bookingDate" class="text-sm font-semibold text-emerald-900">เลือกวันที่เข้าพัก:</label>
-        <input type="date" id="bookingDate" class="border border-emerald-200 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <span id="syncBadge" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">
+    <section class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-emerald-200 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label for="bookingDate" class="text-sm font-semibold text-emerald-950">วันที่เข้าพัก:</label>
+        <input type="date" id="bookingDate" class="border border-emerald-300 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <span id="syncBadge" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">
           กำลังเชื่อมต่อ Firebase...
         </span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
-        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">41</span>)</span>
+      <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium">
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">46</span>)</span>
         <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> จองแล้ว (<span id="countBooked">0</span>)</span>
         <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
       </div>
     </section>
 
-    <!-- Admin Revenue Summary Panel (Hidden for general guests) -->
+    <!-- Admin Revenue Panel -->
     <section id="adminRevenuePanel" class="hidden bg-emerald-950 text-white rounded-2xl shadow-md p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-800 pb-3">
         <div>
           <h2 class="text-base sm:text-lg font-semibold text-amber-300">สรุปรายได้เฉพาะแอดมิน</h2>
-          <p class="text-xs text-emerald-200">ข้อมูลนี้ซ่อนจากลูกค้าทั่วไป • ประจำวันที่ <span id="revDateLabel">-</span></p>
+          <p class="text-xs text-emerald-200">ซ่อนจากลูกค้าทั่วไป • ประจำวันที่ <span id="revDateLabel">-</span></p>
         </div>
         <button id="btnChangePin" class="text-xs bg-emerald-800 hover:bg-emerald-700 text-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-700">
           เปลี่ยน PIN แอดมิน
@@ -66,123 +78,111 @@
       </div>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3.5">
+        <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
           <div class="text-xs text-emerald-200">ยอดรวมทั้งหมด</div>
-          <div id="revTotal" class="text-xl sm:text-2xl font-bold text-amber-300 mt-1">฿0</div>
-          <div class="text-[11px] text-emerald-300 mt-0.5">จองแล้ว <span id="revSlotCount">0</span> / 41 ล็อค</div>
+          <div id="revTotal" class="text-xl font-bold text-amber-300 mt-0.5">฿0</div>
+          <div class="text-[11px] text-emerald-300">จองแล้ว <span id="revSlotCount">0</span> / 46 ล็อค</div>
         </div>
-        <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3.5">
-          <div class="text-xs text-emerald-200">รับเงินแล้ว (จ่ายครบ)</div>
-          <div id="revPaid" class="text-xl sm:text-2xl font-bold text-emerald-300 mt-1">฿0</div>
-          <div class="text-[11px] text-emerald-300 mt-0.5">ยืนยันยอดเต็มจำนวน</div>
+        <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
+          <div class="text-xs text-emerald-200">จ่ายครบแล้ว</div>
+          <div id="revPaid" class="text-xl font-bold text-emerald-300 mt-0.5">฿0</div>
         </div>
-        <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3.5">
+        <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
           <div class="text-xs text-emerald-200">มัดจำ / ค้างชำระ</div>
-          <div id="revPending" class="text-xl sm:text-2xl font-bold text-rose-300 mt-1">฿0</div>
-          <div class="text-[11px] text-emerald-300 mt-0.5">รอเก็บเพิ่มหน้าลาน</div>
+          <div id="revPending" class="text-xl font-bold text-rose-300 mt-0.5">฿0</div>
         </div>
-        <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3.5">
-          <div class="text-xs text-emerald-200">เฉลี่ยต่อล็อคที่จอง</div>
-          <div id="revAvg" class="text-xl sm:text-2xl font-bold text-white mt-1">฿0</div>
-          <div class="text-[11px] text-emerald-300 mt-0.5">คำนวณจากยอดรวม</div>
+        <div class="bg-emerald-900/80 border border-emerald-700 rounded-xl p-3">
+          <div class="text-xs text-emerald-200">เฉลี่ยต่อล็อค</div>
+          <div id="revAvg" class="text-xl font-bold text-white mt-0.5">฿0</div>
         </div>
       </div>
 
-      <!-- Revenue Breakdown by Zone -->
-      <div>
-        <div class="text-xs text-emerald-200 mb-2 font-medium">แยกยอดตามโซน:</div>
-        <div id="revByZone" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs"></div>
-      </div>
+      <div id="revByZone" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
     </section>
 
-    <!-- Facilities Guide -->
-    <section class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h2 class="text-sm font-semibold text-emerald-900">จุดบริการและคำแนะนำล็อค (แตะเพื่อดูรายละเอียด)</h2>
-        <span class="text-xs text-gray-500">เงียบสงบหลัง 22.00 น. • งดขยับรถหลัง 20.00 น.</span>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-        <button data-info="parking" class="info-btn bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-xl p-2.5 text-left">
-          <div class="font-semibold text-emerald-900">🅿️ จุดจอดรถ</div>
-          <div class="text-gray-500 mt-0.5">ใกล้โซนกางเต็นท์</div>
-        </button>
-        <button data-info="checkin" class="info-btn bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-xl p-2.5 text-left">
-          <div class="font-semibold text-emerald-900">🛎️ เช็กอิน</div>
-          <div class="text-gray-500 mt-0.5">รับบัตรล็อค & กติกา</div>
-        </button>
-        <button data-info="restroom" class="info-btn bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-xl p-2.5 text-left">
-          <div class="font-semibold text-emerald-900">🚿 ห้องน้ำ</div>
-          <div class="text-gray-500 mt-0.5">แยกชาย-หญิง สะอาด</div>
-        </button>
-        <button data-info="river" class="info-btn bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-xl p-2.5 text-left">
-          <div class="font-semibold text-emerald-900">🌊 แม่น้ำภาชี</div>
-          <div class="text-gray-500 mt-0.5">โซน A/B ริมน้ำ</div>
-        </button>
-        <button data-info="pine" class="info-btn bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-xl p-2.5 text-left">
-          <div class="font-semibold text-emerald-900">🌲 โซนต้นสน</div>
-          <div class="text-gray-500 mt-0.5">Ps1–Ps5 ร่มรื่น</div>
-        </button>
-      </div>
-    </section>
+    <!-- Visual Campsite Map Matching Reference Image -->
+    <section class="map-board rounded-3xl border-4 border-emerald-800/80 shadow-lg p-3 sm:p-5 overflow-x-auto">
+      <div class="min-w-[780px] space-y-3">
 
-    <!-- Campsite Map Zones -->
-    <section class="space-y-4">
+        <!-- Top & Middle Grid: Left (Parking + Zone B) | Center (Facilities) | Right (Pine + Zone A) -->
+        <div class="grid grid-cols-12 gap-3 items-start">
 
-      <!-- Pine Zone (3 top / 2 bottom) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-semibold text-emerald-900">🌲 โซนต้นสน (5 ล็อค)</h3>
-          <span class="text-xs text-gray-500">ร่มเงาสนตลอดวัน เหมาะกับสายถ่ายรูป</span>
-        </div>
-        <div class="space-y-2.5 max-w-xl mx-auto">
-          <div id="zone-pine-top" class="grid grid-cols-3 gap-2.5"></div>
-          <div id="zone-pine-bottom" class="grid grid-cols-2 gap-2.5 w-2/3 mx-auto"></div>
-        </div>
-      </div>
+          <!-- LEFT: Parking, Zone B Lawn, Zone B Riverside -->
+          <div class="col-span-5 space-y-3">
+            <div class="bg-slate-600/90 text-white rounded-xl py-2.5 px-4 text-center font-bold tracking-wide shadow border-2 border-dashed border-slate-200">
+              🅿️ ลานจอดรถ
+            </div>
 
-      <!-- Zone B Lawn -->
-      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-semibold text-emerald-900">🌱 โซน B สนามหญ้า (15 ล็อค)</h3>
-          <span class="text-xs text-gray-500">Bg1–Bg15 • ลานกว้าง ใกล้ห้องน้ำ</span>
-        </div>
-        <div id="zone-bg" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
-      </div>
+            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-emerald-700/40 shadow-sm">
+              <div class="text-center font-bold text-emerald-950 text-sm mb-2">โซน B สนามหญ้า</div>
+              <div id="map-bg" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
 
-      <!-- Zone A Chamchuri -->
-      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-semibold text-emerald-900">🌳 โซน A จามจุรี (12 ล็อค)</h3>
-          <span class="text-xs text-gray-500">Aj1–Aj12 • ร่มเงาจามจุรีใหญ่</span>
-        </div>
-        <div id="zone-aj" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
-      </div>
-
-      <!-- Riverside Zones -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-semibold text-emerald-900">🌊 โซน B ริมน้ำ (5 ล็อค)</h3>
-            <span class="text-xs text-gray-500">Br1–Br5</span>
+            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-sky-700/40 shadow-sm">
+              <div class="text-center font-bold text-sky-950 text-sm mb-2">โซน B ริมน้ำ</div>
+              <div id="map-br" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
           </div>
-          <div id="zone-br" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- CENTER: Facilities & Path -->
+          <div class="col-span-2 flex flex-col items-center justify-between gap-2.5 pt-2">
+            <div class="w-full bg-amber-100 border-2 border-amber-700 rounded-xl p-2 text-center shadow-sm">
+              <div class="text-lg">🏠</div>
+              <div class="text-[11px] font-bold text-amber-950">เช็กอิน / บ้านพัก</div>
+            </div>
+            <div class="w-full bg-rose-50 border-2 border-rose-300 rounded-xl p-2 text-center shadow-sm">
+              <div class="text-sm">🚻</div>
+              <div class="text-[11px] font-bold text-rose-900">ห้องน้ำ ช-ญ</div>
+            </div>
+            <div class="w-full bg-sky-50 border-2 border-sky-300 rounded-xl p-2 text-center shadow-sm">
+              <div class="text-sm">🚿</div>
+              <div class="text-[11px] font-bold text-sky-900">จุดอาบน้ำ</div>
+            </div>
+            <div class="w-full bg-amber-200/90 border-2 border-amber-800 rounded-xl p-2 text-center shadow-sm mt-6">
+              <div class="text-sm">🛖</div>
+              <div class="text-[11px] font-bold text-amber-950">ศาลาพักผ่อน</div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Pine Zone (Exact map order), Zone A Chamchuri, Zone A Riverside -->
+          <div class="col-span-5 space-y-3">
+            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-emerald-800/50 shadow-sm">
+              <div class="text-center font-bold text-emerald-950 text-sm mb-2">🌲 โซนป่าสน</div>
+              <div class="space-y-1.5">
+                <div id="map-ps-top" class="grid grid-cols-5 gap-1.5"></div>
+                <div id="map-ps-bottom" class="grid grid-cols-5 gap-1.5"></div>
+              </div>
+            </div>
+
+            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-lime-800/40 shadow-sm">
+              <div class="text-center font-bold text-emerald-950 text-sm mb-2">🌳 โซน A จามจุรี</div>
+              <div class="space-y-1.5">
+                <div id="map-aj-top" class="grid grid-cols-6 gap-1.5"></div>
+                <div id="map-aj-bottom" class="grid grid-cols-6 gap-1.5"></div>
+              </div>
+            </div>
+
+            <div class="bg-white/85 backdrop-blur rounded-2xl p-2.5 border-2 border-sky-700/40 shadow-sm">
+              <div class="text-center font-bold text-sky-950 text-sm mb-2">โซน A ริมน้ำ</div>
+              <div id="map-ar" class="grid grid-cols-4 gap-1.5"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-semibold text-emerald-900">🌊 โซน A ริมน้ำ (4 ล็อค)</h3>
-            <span class="text-xs text-gray-500">Ar1–Ar4</span>
-          </div>
-          <div id="zone-ar" class="grid grid-cols-2 gap-2.5"></div>
+        <!-- Bottom River Banner -->
+        <div class="bg-sky-600/90 border-2 border-sky-200 text-white rounded-2xl py-3 px-5 flex items-center justify-between shadow-inner">
+          <div class="text-xs sm:text-sm font-medium">🌊 ระวังขอบตลิ่ง • งดใช้เสียงหลัง 22.00 น.</div>
+          <div class="text-lg sm:text-2xl font-extrabold tracking-widest drop-shadow">แม่น้ำภาชี</div>
+          <div class="text-xs sm:text-sm font-medium">🛶 พายเรือคายัค</div>
         </div>
       </div>
     </section>
 
-    <!-- Admin Booking List Table -->
+    <!-- Admin Booking Table -->
     <section id="adminListSection" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h3 class="font-semibold text-emerald-950">รายการจองและราคาของวันที่เลือก</h3>
-        <button id="btnClearDate" class="text-xs text-rose-600 hover:underline">ล้างข้อมูลการจองทั้งวันนี้</button>
+        <h3 class="font-semibold text-emerald-950">รายการจองของวันที่เลือก</h3>
+        <button id="btnClearDate" class="text-xs text-rose-600 hover:underline">ล้างข้อมูลทั้งวันนี้</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs sm:text-sm border-collapse">
@@ -205,48 +205,41 @@
   <div id="pinModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <h3 class="text-base font-bold text-emerald-950">ยืนยันรหัส PIN แอดมิน</h3>
-      <p class="text-xs text-gray-500">กรอกรหัส PIN 4 หลักเพื่อจัดการการจอง ใส่ราคา และดูสรุปรายได้</p>
-      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full border border-emerald-200 rounded-xl px-4 py-2.5 text-center text-xl tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-      <p id="pinError" class="text-xs text-rose-600 hidden">รหัส PIN ไม่ถูกต้อง</p>
+      <input type="password" id="pinInput" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full border border-emerald-200 rounded-xl px-4 py-2.5 text-center text-xl tracking-[0.5em]" />
+      <p id="pinError" class="text-xs text-rose-600 hidden">รหัส PIN ไม่ถูกต้อง (เริ่มต้น 1234)</p>
       <div class="flex justify-end gap-2">
-        <button id="btnCancelPin" class="px-4 py-2 text-sm rounded-xl bg-gray-100 hover:bg-gray-200">ยกเลิก</button>
-        <button id="btnConfirmPin" class="px-4 py-2 text-sm rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold">ปลดล็อก</button>
+        <button id="btnCancelPin" class="px-4 py-2 text-sm rounded-xl bg-gray-100">ยกเลิก</button>
+        <button id="btnConfirmPin" class="px-4 py-2 text-sm rounded-xl bg-emerald-800 text-white font-semibold">ปลดล็อก</button>
       </div>
     </div>
   </div>
 
-  <!-- Booking / Edit Modal (Admin) -->
+  <!-- Booking Modal -->
   <div id="bookingModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b pb-2.5">
-        <div>
-          <h3 id="modalSlotTitle" class="text-base font-bold text-emerald-950">จัดการล็อค</h3>
-          <p id="modalSlotHint" class="text-xs text-gray-500"></p>
-        </div>
-        <button id="btnCloseBookingModal" class="text-gray-400 hover:text-gray-700 text-xl leading-none">&times;</button>
+        <h3 id="modalSlotTitle" class="text-base font-bold text-emerald-950">จัดการล็อค</h3>
+        <button id="btnCloseBookingModal" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
       </div>
-
       <div class="space-y-3 text-sm">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">สถานะการจอง</label>
+          <label class="block text-xs font-medium text-gray-700 mb-1">สถานะ</label>
           <select id="inputBooked" class="w-full border rounded-xl px-3 py-2">
-            <option value="free">ว่าง (สีเขียว)</option>
-            <option value="booked">จองแล้ว (สีแดง)</option>
+            <option value="free">ว่าง (เขียว)</option>
+            <option value="booked">จองแล้ว (แดง/เหลือง)</option>
           </select>
         </div>
-
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">ชื่อลูกค้า / รายละเอียดเพิ่มเติม</label>
-          <input type="text" id="inputCustomer" placeholder="เช่น คุณแนน • เช่าแอร์พกพา" class="w-full border rounded-xl px-3 py-2" />
+          <label class="block text-xs font-medium text-gray-700 mb-1">ชื่อลูกค้า / โน้ต</label>
+          <input type="text" id="inputCustomer" placeholder="เช่น คุณแนน • เช่าแอร์" class="w-full border rounded-xl px-3 py-2" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-gray-700 mb-1">ราคา (บาท)</label>
-            <input type="number" id="inputPrice" min="0" step="10" placeholder="0" class="w-full border rounded-xl px-3 py-2" />
+            <input type="number" id="inputPrice" min="0" step="10" class="w-full border rounded-xl px-3 py-2" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">สถานะการจ่าย</label>
+            <label class="block text-xs font-medium text-gray-700 mb-1">การชำระเงิน</label>
             <select id="inputPaymentStatus" class="w-full border rounded-xl px-3 py-2">
               <option value="paid">จ่ายครบแล้ว</option>
               <option value="deposit">มัดจำแล้ว</option>
@@ -255,26 +248,12 @@
           </div>
         </div>
       </div>
-
       <div class="flex items-center justify-between pt-2">
-        <button id="btnFreeSlot" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold">
-          คืนสถานะว่าง
-        </button>
+        <button id="btnFreeSlot" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-emerald-50 text-emerald-800 font-semibold">คืนสถานะว่าง</button>
         <div class="flex gap-2">
-          <button id="btnCancelBooking" class="px-3.5 py-2 text-sm rounded-xl bg-gray-100 hover:bg-gray-200">ยกเลิก</button>
-          <button id="btnSaveBooking" class="px-4 py-2 text-sm rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold">บันทึก</button>
+          <button id="btnCancelBooking" class="px-3.5 py-2 text-sm rounded-xl bg-gray-100">ยกเลิก</button>
+          <button id="btnSaveBooking" class="px-4 py-2 text-sm rounded-xl bg-emerald-800 text-white font-semibold">บันทึก</button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Facility Info Modal -->
-  <div id="infoModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
-      <h3 id="infoTitle" class="text-base font-bold text-emerald-950"></h3>
-      <p id="infoDesc" class="text-sm text-gray-600 leading-relaxed"></p>
-      <div class="text-right pt-2">
-        <button id="btnCloseInfo" class="px-4 py-1.5 text-sm rounded-xl bg-emerald-800 text-white font-medium">ปิด</button>
       </div>
     </div>
   </div>
@@ -287,35 +266,21 @@
     const app = initializeApp({ databaseURL: DB_URL });
     const db = getDatabase(app);
 
-    const ZONES = {
-      pineTop: ["Ps1", "Ps2", "Ps3"],
-      pineBottom: ["Ps4", "Ps5"],
+    const MAP_LAYOUT = {
+      psTop: ["PS1", "PS2", "PS3", "PS9", "PS10"],
+      psBottom: ["PS4", "PS5", "PS6", "PS7", "PS8"],
       bg: Array.from({ length: 15 }, (_, i) => `Bg${i + 1}`),
-      aj: Array.from({ length: 12 }, (_, i) => `Aj${i + 1}`),
+      ajTop: Array.from({ length: 6 }, (_, i) => `Aj${i + 1}`),
+      ajBottom: Array.from({ length: 6 }, (_, i) => `Aj${i + 7}`),
       br: Array.from({ length: 5 }, (_, i) => `Br${i + 1}`),
       ar: Array.from({ length: 4 }, (_, i) => `Ar${i + 1}`),
     };
 
     const ALL_SLOTS = [
-      ...ZONES.pineTop, ...ZONES.pineBottom,
-      ...ZONES.bg, ...ZONES.aj, ...ZONES.br, ...ZONES.ar
+      ...MAP_LAYOUT.psTop, ...MAP_LAYOUT.psBottom,
+      ...MAP_LAYOUT.bg, ...MAP_LAYOUT.ajTop, ...MAP_LAYOUT.ajBottom,
+      ...MAP_LAYOUT.br, ...MAP_LAYOUT.ar
     ];
-
-    const SLOT_HINTS = {
-      Ps1: "โซนต้นสน • ร่มเงาดี ถ่ายรูปสวย",
-      Ps2: "โซนต้นสน • กึ่งกลางโซนสน",
-      Ps3: "โซนต้นสน • ใกล้ทางเดินเชื่อม",
-      Ps4: "โซนต้นสนแถวล่าง • เป็นส่วนตัว",
-      Ps5: "โซนต้นสนแถวล่าง • ใกล้จุดถ่ายรูป",
-    };
-
-    const FACILITY_INFO = {
-      parking: ["🅿️ จุดจอดรถ", "จอดรถใกล้โซนกางเต็นท์ ขนของสะดวก ขอความร่วมมืองดเคลื่อนย้ายรถหลังเวลา 20.00 น."],
-      checkin: ["🛎️ จุดเช็กอิน", "แจ้งเลขล็อคที่จองเพื่อรับคำแนะนำจุดต่อไฟ กติกาการใช้เสียง และจุดพายเรือคายัค"],
-      restroom: ["🚿 ห้องน้ำรวม", "แยกชาย-หญิง ดูแลความสะอาดตลอดวัน รบกวนช่วยกันรักษาความเรียบร้อย"],
-      river: ["🌊 ริมแม่น้ำภาชี", "โซน Br1–Br5 และ Ar1–Ar4 บรรยากาศติดน้ำ ดูแลเด็กและสัตว์เลี้ยงอย่างใกล้ชิด"],
-      pine: ["🌲 โซนต้นสน (Ps1–Ps5)", "จัดวาง 3 ล็อคบน / 2 ล็อคล่าง ร่มรื่นทั้งวัน เหมาะกับคู่รักและกลุ่มเพื่อนสายถ่ายรูป"],
-    };
 
     const DEFAULT_PIN = "1234";
     let adminPin = localStorage.getItem("saithan_admin_pin") || DEFAULT_PIN;
@@ -323,195 +288,192 @@
     let currentDate = new Date().toISOString().slice(0, 10);
     let currentBookings = {};
     let selectedSlot = null;
-    let dbUnsubscribe = null;
+    let unsubs = [];
 
     const dateInput = document.getElementById("bookingDate");
     dateInput.value = currentDate;
 
     function getZoneName(slotId) {
-      if (slotId.startsWith("Ps")) return "โซนต้นสน";
-      if (slotId.startsWith("Bg")) return "โซน B สนามหญ้า";
-      if (slotId.startsWith("Aj")) return "โซน A จามจุรี";
-      if (slotId.startsWith("Br")) return "โซน B ริมน้ำ";
-      if (slotId.startsWith("Ar")) return "โซน A ริมน้ำ";
+      const k = slotId.toUpperCase();
+      if (k.startsWith("PS")) return "โซนป่าสน";
+      if (k.startsWith("BG")) return "โซน B สนามหญ้า";
+      if (k.startsWith("AJ")) return "โซน A จามจุรี";
+      if (k.startsWith("BR")) return "โซน B ริมน้ำ";
+      if (k.startsWith("AR")) return "โซน A ริมน้ำ";
       return "อื่นๆ";
+    }
+
+    function lookupSlotRaw(mapObj, slotId) {
+      if (!mapObj) return undefined;
+      if (mapObj[slotId] !== undefined) return mapObj[slotId];
+      const lower = slotId.toLowerCase();
+      if (mapObj[lower] !== undefined) return mapObj[lower];
+      const upper = slotId.toUpperCase();
+      if (mapObj[upper] !== undefined) return mapObj[upper];
+      return undefined;
     }
 
     function normalizeSlotData(raw) {
       if (!raw) return { booked: false, customer: "", price: 0, paymentStatus: "paid" };
       if (typeof raw === "boolean") return { booked: raw, customer: "", price: 0, paymentStatus: "paid" };
+      if (typeof raw === "string") return { booked: raw.length > 0, customer: raw, price: 0, paymentStatus: "paid" };
       return {
-        booked: Boolean(raw.booked),
+        booked: raw.booked !== undefined ? Boolean(raw.booked) : Boolean(raw.customer || raw.price),
         customer: raw.customer || "",
         price: Number(raw.price) || 0,
         paymentStatus: raw.paymentStatus || "paid",
       };
     }
 
-    function formatBath(num) {
-      return "฿" + Number(num || 0).toLocaleString("th-TH");
+    function formatBath(n) {
+      return "฿" + Number(n || 0).toLocaleString("th-TH");
     }
 
     function renderGrid(containerId, slots) {
       const el = document.getElementById(containerId);
       el.innerHTML = "";
       slots.forEach((slotId) => {
-        const data = normalizeSlotData(currentBookings[slotId]);
-        const isBooked = data.booked;
-        const isPending = isBooked && data.paymentStatus !== "paid";
+        const d = normalizeSlotData(lookupSlotRaw(currentBookings, slotId));
+        const isPending = d.booked && d.paymentStatus !== "paid";
 
-        let colorClass = "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600";
-        let statusText = "ว่าง";
-        if (isBooked && isPending) {
-          colorClass = "bg-amber-400 hover:bg-amber-500 text-emerald-950 border-amber-500";
-          statusText = data.paymentStatus === "deposit" ? "มัดจำ" : "ค้างจ่าย";
-        } else if (isBooked) {
-          colorClass = "bg-rose-500 hover:bg-rose-600 text-white border-rose-600";
-          statusText = "จองแล้ว";
+        let cls = "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700";
+        let tag = "ว่าง";
+        if (isPending) {
+          cls = "bg-amber-400 hover:bg-amber-500 text-emerald-950 border-amber-600";
+          tag = d.paymentStatus === "deposit" ? "มัดจำ" : "ค้าง";
+        } else if (d.booked) {
+          cls = "bg-rose-500 hover:bg-rose-600 text-white border-rose-700";
+          tag = "จอง";
         }
 
         const btn = document.createElement("button");
-        btn.className = `slot-btn border rounded-xl p-2.5 text-left shadow-sm ${colorClass}`;
+        btn.className = `slot-tile border-2 rounded-lg p-1.5 text-center shadow-sm ${cls}`;
         btn.innerHTML = `
-          <div class="flex items-center justify-between font-bold text-sm">
-            <span>${slotId}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/15">${statusText}</span>
-          </div>
-          ${isAdmin && isBooked ? `
-            <div class="mt-1 text-[11px] truncate opacity-95">${data.customer || "ไม่ระบุชื่อ"}</div>
-            <div class="text-[11px] font-semibold">${formatBath(data.price)}</div>
-          ` : `<div class="mt-1 text-[11px] opacity-85">${isBooked ? "ไม่ว่าง" : "พร้อมจอง"}</div>`}
+          <div class="text-[11px] sm:text-xs font-bold leading-tight">${slotId}</div>
+          <div class="text-[9px] opacity-90 leading-tight">${isAdmin && d.booked ? formatBath(d.price) : tag}</div>
         `;
-        btn.addEventListener("click", () => handleSlotClick(slotId));
+        btn.addEventListener("click", () => {
+          if (!isAdmin) {
+            alert(`${slotId} (${getZoneName(slotId)}) — ${d.booked ? "ไม่ว่าง" : "ว่างพร้อมจอง"}\nทักแชทเพจพร้อมแจ้งวันที่และเลขล็อคเพื่อจองครับ`);
+            return;
+          }
+          openBookingModal(slotId);
+        });
         el.appendChild(btn);
       });
     }
 
-    function updateSummaryAndAdminTable() {
-      let freeCount = 0;
-      let bookedCount = 0;
-      let pendingCount = 0;
-      let totalRevenue = 0;
-      let paidRevenue = 0;
-      let pendingRevenue = 0;
-
-      const zoneTotals = {
-        "โซนต้นสน": 0,
+    function updateSummaryAndTable() {
+      let free = 0, booked = 0, pending = 0, total = 0, paid = 0, unpaid = 0;
+      const zoneSums = {
+        "โซนป่าสน": 0,
         "โซน B สนามหญ้า": 0,
         "โซน A จามจุรี": 0,
         "โซน B ริมน้ำ": 0,
         "โซน A ริมน้ำ": 0,
       };
-
       const tbody = document.getElementById("adminBookingTableBody");
       tbody.innerHTML = "";
 
       ALL_SLOTS.forEach((slotId) => {
-        const d = normalizeSlotData(currentBookings[slotId]);
-        if (!d.booked) {
-          freeCount++;
-          return;
-        }
-        bookedCount++;
+        const d = normalizeSlotData(lookupSlotRaw(currentBookings, slotId));
+        if (!d.booked) { free++; return; }
+        booked++;
         const price = Number(d.price) || 0;
-        totalRevenue += price;
-        if (d.paymentStatus === "paid") {
-          paidRevenue += price;
-        } else {
-          pendingCount++;
-          pendingRevenue += price;
-        }
-        const zName = getZoneName(slotId);
-        zoneTotals[zName] = (zoneTotals[zName] || 0) + price;
+        total += price;
+        if (d.paymentStatus === "paid") paid += price;
+        else { pending++; unpaid += price; }
+        zoneSums[getZoneName(slotId)] += price;
 
-        const badge =
-          d.paymentStatus === "paid"
-            ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">จ่ายครบแล้ว</span>`
-            : d.paymentStatus === "deposit"
-            ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">มัดจำแล้ว</span>`
-            : `<span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">ค้างชำระ</span>`;
+        const badge = d.paymentStatus === "paid"
+          ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">จ่ายครบ</span>`
+          : d.paymentStatus === "deposit"
+          ? `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">มัดจำ</span>`
+          : `<span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">ค้างชำระ</span>`;
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="py-2 px-3 font-semibold text-emerald-950">${slotId}</td>
+          <td class="py-2 px-3 font-semibold">${slotId}</td>
           <td class="py-2 px-3">${d.customer || "-"}</td>
           <td class="py-2 px-3">${badge}</td>
           <td class="py-2 px-3 text-right font-semibold">${formatBath(price)}</td>
           <td class="py-2 px-3 text-center">
-            <button data-edit="${slotId}" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-lg font-medium">แก้ไข</button>
+            <button data-edit="${slotId}" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-lg">แก้ไข</button>
           </td>
         `;
         tbody.appendChild(tr);
       });
 
-      tbody.querySelectorAll("[data-edit]").forEach((btn) => {
-        btn.addEventListener("click", () => openBookingModal(btn.dataset.edit));
-      });
-
-      if (bookedCount === 0) {
+      tbody.querySelectorAll("[data-edit]").forEach((b) =>
+        b.addEventListener("click", () => openBookingModal(b.dataset.edit))
+      );
+      if (booked === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-400">ยังไม่มีรายการจองในวันที่เลือก</td></tr>`;
       }
 
-      document.getElementById("countFree").textContent = freeCount;
-      document.getElementById("countBooked").textContent = bookedCount;
-      document.getElementById("countPending").textContent = pendingCount;
+      document.getElementById("countFree").textContent = free;
+      document.getElementById("countBooked").textContent = booked;
+      document.getElementById("countPending").textContent = pending;
 
       document.getElementById("revDateLabel").textContent = currentDate;
-      document.getElementById("revTotal").textContent = formatBath(totalRevenue);
-      document.getElementById("revPaid").textContent = formatBath(paidRevenue);
-      document.getElementById("revPending").textContent = formatBath(pendingRevenue);
-      document.getElementById("revAvg").textContent = formatBath(bookedCount ? Math.round(totalRevenue / bookedCount) : 0);
-      document.getElementById("revSlotCount").textContent = bookedCount;
+      document.getElementById("revTotal").textContent = formatBath(total);
+      document.getElementById("revPaid").textContent = formatBath(paid);
+      document.getElementById("revPending").textContent = formatBath(unpaid);
+      document.getElementById("revAvg").textContent = formatBath(booked ? Math.round(total / booked) : 0);
+      document.getElementById("revSlotCount").textContent = booked;
 
-      const zoneBox = document.getElementById("revByZone");
-      zoneBox.innerHTML = Object.entries(zoneTotals)
-        .map(([name, sum]) => `
-          <div class="bg-emerald-900/60 border border-emerald-800 rounded-xl p-2.5">
-            <div class="text-emerald-200 truncate">${name}</div>
-            <div class="text-sm font-bold text-amber-300 mt-0.5">${formatBath(sum)}</div>
+      document.getElementById("revByZone").innerHTML = Object.entries(zoneSums)
+        .map(([z, sum]) => `
+          <div class="bg-emerald-900/70 border border-emerald-800 rounded-xl p-2.5">
+            <div class="text-emerald-200 truncate">${z}</div>
+            <div class="text-sm font-bold text-amber-300">${formatBath(sum)}</div>
           </div>
         `).join("");
     }
 
     function renderAll() {
-      renderGrid("zone-pine-top", ZONES.pineTop);
-      renderGrid("zone-pine-bottom", ZONES.pineBottom);
-      renderGrid("zone-bg", ZONES.bg);
-      renderGrid("zone-aj", ZONES.aj);
-      renderGrid("zone-br", ZONES.br);
-      renderGrid("zone-ar", ZONES.ar);
-      updateSummaryAndAdminTable();
+      renderGrid("map-ps-top", MAP_LAYOUT.psTop);
+      renderGrid("map-ps-bottom", MAP_LAYOUT.psBottom);
+      renderGrid("map-bg", MAP_LAYOUT.bg);
+      renderGrid("map-aj-top", MAP_LAYOUT.ajTop);
+      renderGrid("map-aj-bottom", MAP_LAYOUT.ajBottom);
+      renderGrid("map-br", MAP_LAYOUT.br);
+      renderGrid("map-ar", MAP_LAYOUT.ar);
+      updateSummaryAndTable();
     }
 
     function subscribeDate(dateStr) {
-      if (dbUnsubscribe) dbUnsubscribe();
+      unsubs.forEach((fn) => fn());
+      unsubs = [];
       const badge = document.getElementById("syncBadge");
       badge.textContent = "กำลังซิงค์...";
-      const dateRef = ref(db, `bookings/${dateStr}`);
-      dbUnsubscribe = onValue(dateRef, (snap) => {
-        currentBookings = snap.val() || {};
-        badge.textContent = "ซิงค์เรียลไทม์แล้ว";
-        renderAll();
-      }, () => {
-        badge.textContent = "เชื่อมต่อขัดข้อง";
-      });
-    }
 
-    function handleSlotClick(slotId) {
-      if (!isAdmin) {
-        const d = normalizeSlotData(currentBookings[slotId]);
-        const statusMsg = d.booked ? "ถูกจองแล้ว" : "ว่างพร้อมจอง";
-        alert(`ล็อค ${slotId} (${getZoneName(slotId)}) — สถานะ: ${statusMsg}\nหากต้องการจอง กรุณาทักแชทเพจพร้อมแจ้งวันที่และเลขล็อคครับ`);
-        return;
-      }
-      openBookingModal(slotId);
+      const [y, m, d] = dateStr.split("-");
+      const altDate = `${d}-${m}-${y}`;
+      const buckets = {};
+
+      const paths = [
+        `bookings/${dateStr}`,
+        `bookings/${altDate}`,
+        `slots/${dateStr}`,
+      ];
+
+      paths.forEach((p, idx) => {
+        const u = onValue(ref(db, p), (snap) => {
+          buckets[idx] = snap.val() || {};
+          // Merge primary first, then fallbacks if missing
+          currentBookings = Object.assign({}, buckets[2], buckets[1], buckets[0]);
+          badge.textContent = "ซิงค์เรียลไทม์แล้ว";
+          renderAll();
+        });
+        unsubs.push(u);
+      });
     }
 
     function openBookingModal(slotId) {
       selectedSlot = slotId;
-      const d = normalizeSlotData(currentBookings[slotId]);
+      const d = normalizeSlotData(lookupSlotRaw(currentBookings, slotId));
       document.getElementById("modalSlotTitle").textContent = `จัดการล็อค ${slotId} (${getZoneName(slotId)})`;
-      document.getElementById("modalSlotHint").textContent = SLOT_HINTS[slotId] || "อัปเดตสถานะและยอดเงินเข้า Firebase ทันที";
       document.getElementById("inputBooked").value = d.booked ? "booked" : "free";
       document.getElementById("inputCustomer").value = d.customer;
       document.getElementById("inputPrice").value = d.price || "";
@@ -528,7 +490,6 @@
       renderAll();
     }
 
-    // Events
     dateInput.addEventListener("change", (e) => {
       currentDate = e.target.value;
       subscribeDate(currentDate);
@@ -539,57 +500,41 @@
       document.getElementById("pinError").classList.add("hidden");
       document.getElementById("pinModal").classList.remove("hidden");
     });
-
-    document.getElementById("btnCancelPin").addEventListener("click", () => {
-      document.getElementById("pinModal").classList.add("hidden");
-    });
-
+    document.getElementById("btnCancelPin").addEventListener("click", () => document.getElementById("pinModal").classList.add("hidden"));
     document.getElementById("btnConfirmPin").addEventListener("click", () => {
-      const val = document.getElementById("pinInput").value.trim();
-      if (val === adminPin) {
+      if (document.getElementById("pinInput").value.trim() === adminPin) {
         document.getElementById("pinModal").classList.add("hidden");
         setAdminMode(true);
       } else {
         document.getElementById("pinError").classList.remove("hidden");
       }
     });
-
     document.getElementById("btnAdminLock").addEventListener("click", () => setAdminMode(false));
 
     document.getElementById("btnChangePin").addEventListener("click", () => {
-      const nextPin = prompt("ตั้งรหัส PIN แอดมินใหม่ (4 หลัก):", adminPin);
-      if (nextPin && /^\d{4}$/.test(nextPin)) {
-        adminPin = nextPin;
-        localStorage.setItem("saithan_admin_pin", nextPin);
-        alert("เปลี่ยน PIN บนเครื่องนี้เรียบร้อยแล้วครับ");
-      } else if (nextPin !== null) {
-        alert("กรุณากรอกตัวเลข 4 หลักเท่านั้นครับ");
+      const next = prompt("ตั้งรหัส PIN แอดมินใหม่ (4 หลัก):", adminPin);
+      if (next && /^\d{4}$/.test(next)) {
+        adminPin = next;
+        localStorage.setItem("saithan_admin_pin", next);
+        alert("เปลี่ยน PIN เรียบร้อยแล้วครับ");
       }
     });
 
-    document.getElementById("btnCloseBookingModal").addEventListener("click", () => {
-      document.getElementById("bookingModal").classList.add("hidden");
-    });
-    document.getElementById("btnCancelBooking").addEventListener("click", () => {
-      document.getElementById("bookingModal").classList.add("hidden");
-    });
+    document.getElementById("btnCloseBookingModal").addEventListener("click", () => document.getElementById("bookingModal").classList.add("hidden"));
+    document.getElementById("btnCancelBooking").addEventListener("click", () => document.getElementById("bookingModal").classList.add("hidden"));
 
     document.getElementById("btnSaveBooking").addEventListener("click", async () => {
       if (!selectedSlot) return;
-      const bookedVal = document.getElementById("inputBooked").value === "booked";
-      const customer = document.getElementById("inputCustomer").value.trim();
-      const price = Math.max(0, Number(document.getElementById("inputPrice").value) || 0);
-      const paymentStatus = document.getElementById("inputPaymentStatus").value;
-
+      const booked = document.getElementById("inputBooked").value === "booked";
       const slotRef = ref(db, `bookings/${currentDate}/${selectedSlot}`);
-      if (!bookedVal) {
+      if (!booked) {
         await remove(slotRef);
       } else {
         await set(slotRef, {
           booked: true,
-          customer,
-          price,
-          paymentStatus,
+          customer: document.getElementById("inputCustomer").value.trim(),
+          price: Math.max(0, Number(document.getElementById("inputPrice").value) || 0),
+          paymentStatus: document.getElementById("inputPaymentStatus").value,
           updatedAt: Date.now(),
         });
       }
@@ -603,22 +548,9 @@
     });
 
     document.getElementById("btnClearDate").addEventListener("click", async () => {
-      if (confirm(`ยืนยันล้างข้อมูลการจองทั้งหมดของวันที่ ${currentDate} หรือไม่ครับ?`)) {
+      if (confirm(`ล้างข้อมูลการจองทั้งหมดของวันที่ ${currentDate}?`)) {
         await remove(ref(db, `bookings/${currentDate}`));
       }
-    });
-
-    document.querySelectorAll(".info-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const [title, desc] = FACILITY_INFO[btn.dataset.info];
-        document.getElementById("infoTitle").textContent = title;
-        document.getElementById("infoDesc").textContent = desc;
-        document.getElementById("infoModal").classList.remove("hidden");
-      });
-    });
-
-    document.getElementById("btnCloseInfo").addEventListener("click", () => {
-      document.getElementById("infoModal").classList.add("hidden");
     });
 
     subscribeDate(currentDate);
