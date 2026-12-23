@@ -55,7 +55,7 @@
         </span>
       </div>
 
-      <!-- Quick Date Shortcuts (usable every day) -->
+      <!-- Quick Date Shortcuts -->
       <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
         <button type="button" data-quick-date="today" class="quick-date shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-medium border border-emerald-200">วันนี้</button>
         <button type="button" data-quick-date="tomorrow" class="quick-date shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-medium border border-emerald-200">พรุ่งนี้</button>
@@ -238,18 +238,22 @@
       <span>🛶 พายเรือคายัค</span>
     </div>
 
-    <!-- Admin Booking Table -->
+    <!-- Admin Booking Table (Grouped by Customer) -->
     <section id="adminListSection" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h3 class="font-semibold text-emerald-950">รายการจอง ยอดมัดจำ และยอดค้างของวันที่เลือก</h3>
-        <span class="text-xs text-gray-500">แตะล็อคหรือปุ่มแก้ไขเพื่อปรับยอด</span>
+        <h3 class="font-semibold text-emerald-950">สรุปบิลรายลูกค้า & ค้างชำระ</h3>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button type="button" data-table-mode="grouped" class="table-mode-btn px-2.5 py-1 rounded-lg bg-emerald-800 text-white font-semibold">รวมรายลูกค้า</button>
+          <button type="button" data-table-mode="billing" class="table-mode-btn px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900">เฉพาะมียอด</button>
+          <button type="button" data-table-mode="all" class="table-mode-btn px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900">ทุกล็อค</button>
+        </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs sm:text-sm border-collapse">
           <thead>
             <tr class="border-b border-emerald-100 text-emerald-900 bg-emerald-50/70">
               <th class="py-2 px-2.5">ล็อค</th>
-              <th class="py-2 px-2.5">ลูกค้า / โน้ต</th>
+              <th class="py-2 px-2.5">ลูกค้า / รายการ</th>
               <th class="py-2 px-2.5 text-right">ราคาเต็ม</th>
               <th class="py-2 px-2.5 text-right">จ่ายแล้ว</th>
               <th class="py-2 px-2.5 text-right">คงค้าง</th>
@@ -402,6 +406,7 @@
     }
 
     let isAdmin = false;
+    let tableMode = "grouped"; // "grouped" | "billing" | "all"
     let currentDate = toLocalDateStr(0);
     let currentBookings = {};
     let selectedSlot = null;
@@ -467,6 +472,14 @@
 
     function formatBath(n) {
       return "฿" + Number(n || 0).toLocaleString("th-TH");
+    }
+
+    function cleanCustomerKey(name = "") {
+      return name
+        .replace(/\s+/g, " ")
+        .replace(/^คุณ\s*/u, "")
+        .trim()
+        .toLowerCase();
     }
 
     function showGuestModal({ title, badgeText, badgeCls, desc, tip, inquiryText = "" }) {
@@ -554,8 +567,9 @@
         "โซน B ริมน้ำ": 0,
         "โซน A ริมน้ำ": 0,
       };
-      const tbody = document.getElementById("adminBookingTableBody");
-      tbody.innerHTML = "";
+
+      const rawRows = [];
+      const groupedMap = new Map();
 
       ALL_SLOTS.forEach((slotId) => {
         const { raw } = lookupSlotEntry(currentBookings, slotId);
@@ -569,24 +583,103 @@
         sumDue += d.balanceDue;
         zoneSums[getZoneName(slotId)] += d.totalPrice;
 
-        const detailText = [d.customer, d.pax, d.phone, d.note].filter(Boolean).join(" • ");
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="py-2 px-2.5 font-semibold">${slotId}</td>
-          <td class="py-2 px-2.5 max-w-[200px] truncate" title="${detailText}">${detailText || "-"}</td>
-          <td class="py-2 px-2.5 text-right font-medium">${formatBath(d.totalPrice)}</td>
-          <td class="py-2 px-2.5 text-right text-emerald-700 font-semibold">${formatBath(d.paidAmount)}</td>
-          <td class="py-2 px-2.5 text-right ${d.balanceDue > 0 ? "text-rose-600 font-bold" : "text-gray-400"}">${formatBath(d.balanceDue)}</td>
-          <td class="py-2 px-2.5 text-center">
-            <button data-edit="${slotId}" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-lg">แก้ไข</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
+        const displayName = (d.customer || d.note || "ไม่ระบุชื่อ").trim();
+        const isPlaceholderOnly = /^(เต็ม|หลุม)$/i.test(displayName) && d.totalPrice === 0 && d.paidAmount === 0 && d.balanceDue === 0;
+        const rowItem = {
+          slotId,
+          displayName,
+          detailText: [d.customer, d.pax, d.phone, d.note].filter(Boolean).join(" • "),
+          totalPrice: d.totalPrice,
+          paidAmount: d.paidAmount,
+          balanceDue: d.balanceDue,
+          isPlaceholderOnly,
+        };
+        rawRows.push(rowItem);
+
+        const groupKey = isPlaceholderOnly
+          ? `slot:${slotId}`
+          : (cleanCustomerKey(d.customer) ? `name:${cleanCustomerKey(d.customer)}` : `slot:${slotId}`);
+
+        if (!groupedMap.has(groupKey)) {
+          groupedMap.set(groupKey, {
+            slots: [slotId],
+            primarySlot: slotId,
+            displayName,
+            detailText: rowItem.detailText,
+            totalPrice: d.totalPrice,
+            paidAmount: d.paidAmount,
+            balanceDue: d.balanceDue,
+            isPlaceholderOnly,
+          });
+        } else {
+          const g = groupedMap.get(groupKey);
+          g.slots.push(slotId);
+          g.totalPrice += d.totalPrice;
+          g.paidAmount += d.paidAmount;
+          g.balanceDue += d.balanceDue;
+          if (!g.detailText && rowItem.detailText) g.detailText = rowItem.detailText;
+        }
       });
 
-      tbody.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openBookingModal(b.dataset.edit)));
-      if (booked === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-gray-400">ยังไม่มีรายการจองในวันที่เลือก</td></tr>`;
+      const tbody = document.getElementById("adminBookingTableBody");
+      tbody.innerHTML = "";
+
+      let rowsToRender = [];
+      if (tableMode === "all") {
+        rowsToRender = rawRows.map((r) => ({
+          slotLabel: r.slotId,
+          editSlot: r.slotId,
+          nameText: r.detailText || r.displayName,
+          totalPrice: r.totalPrice,
+          paidAmount: r.paidAmount,
+          balanceDue: r.balanceDue,
+        }));
+      } else if (tableMode === "billing") {
+        rowsToRender = rawRows
+          .filter((r) => !r.isPlaceholderOnly && (r.totalPrice > 0 || r.paidAmount > 0 || r.balanceDue > 0))
+          .map((r) => ({
+            slotLabel: r.slotId,
+            editSlot: r.slotId,
+            nameText: r.detailText || r.displayName,
+            totalPrice: r.totalPrice,
+            paidAmount: r.paidAmount,
+            balanceDue: r.balanceDue,
+          }));
+      } else {
+        rowsToRender = Array.from(groupedMap.values())
+          .filter((g) => !g.isPlaceholderOnly)
+          .sort((a, b) => b.balanceDue - a.balanceDue || b.totalPrice - a.totalPrice)
+          .map((g) => ({
+            slotLabel: g.slots.join(", "),
+            editSlot: g.primarySlot,
+            nameText: g.detailText || g.displayName,
+            totalPrice: g.totalPrice,
+            paidAmount: g.paidAmount,
+            balanceDue: g.balanceDue,
+          }));
+      }
+
+      if (rowsToRender.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-gray-400">ไม่มีรายการในมุมมองนี้</td></tr>`;
+      } else {
+        rowsToRender.forEach((r) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="py-2 px-2.5 font-semibold whitespace-nowrap">${r.slotLabel}</td>
+            <td class="py-2 px-2.5 max-w-[220px] truncate" title="${r.nameText}">${r.nameText || "-"}</td>
+            <td class="py-2 px-2.5 text-right font-medium">${formatBath(r.totalPrice)}</td>
+            <td class="py-2 px-2.5 text-right text-emerald-700 font-semibold">${formatBath(r.paidAmount)}</td>
+            <td class="py-2 px-2.5 text-right ${r.balanceDue > 0 ? "text-rose-600 font-bold" : "text-gray-400"}">${formatBath(r.balanceDue)}</td>
+            <td class="py-2 px-2.5 text-center">
+              <button data-edit="${r.editSlot}" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-lg">แก้ไข</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll("[data-edit]").forEach((b) =>
+          b.addEventListener("click", () => openBookingModal(b.dataset.edit))
+        );
       }
 
       document.getElementById("guestCountFree").textContent = free;
@@ -665,7 +758,6 @@
       });
     }
 
-    // Load available booking dates as quick chips
     onValue(ref(db, "bookings"), (snap) => {
       const val = snap.val();
       const wrap = document.getElementById("dbDateChips");
@@ -692,6 +784,19 @@
         currentDate = mode === "today" ? toLocalDateStr(0) : mode === "tomorrow" ? toLocalDateStr(1) : mode;
         dateInput.value = currentDate;
         subscribeDate(currentDate);
+      });
+    });
+
+    document.querySelectorAll(".table-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tableMode = btn.dataset.tableMode;
+        document.querySelectorAll(".table-mode-btn").forEach((b) => {
+          const active = b.dataset.tableMode === tableMode;
+          b.className = `table-mode-btn px-2.5 py-1 rounded-lg ${
+            active ? "bg-emerald-800 text-white font-semibold" : "bg-emerald-50 text-emerald-900"
+          }`;
+        });
+        updateSummaryAndTable();
       });
     });
 
