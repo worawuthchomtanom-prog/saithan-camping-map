@@ -38,7 +38,7 @@
         <img
           src="logo.png.PNG"
           alt="โลโก้ สายธารเพื่อนผึ้งแคมป์"
-          class="w-11 h-11 sm:w-12 sm:h-12 object-cover rounded-xl bg-[#faf7f0] border-2 border-white/80 shrink-0 shadow-sm"
+          class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-xl bg-[#faf7f0] border-2 border-white/80 shrink-0 shadow-sm"
         />
         <div class="min-w-0">
           <h1 class="text-base sm:text-xl font-bold truncate">สายธารเพื่อนผึ้งแคมป์</h1>
@@ -69,51 +69,50 @@
       </button>
     </div>
 
-    <!-- Date & Status Bar -->
-    <section class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-3.5 space-y-2.5">
+    <!-- Date & Status Bar (Logo layered behind card) -->
+    <section class="booking-hero-logo rounded-2xl shadow-sm border border-emerald-200 p-3.5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <label for="bookingDate" class="text-sm font-semibold text-emerald-950">วันที่เข้าพัก:</label>
-          <input type="date" id="bookingDate" class="border border-emerald-300 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <span id="dayPriceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800"></span>
+          <input type="date" id="bookingDate" class="bg-white/95 border border-emerald-300 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <span id="dayPriceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100/95 text-slate-800"></span>
         </div>
-        <span id="syncBadge" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">
+        <span id="syncBadge" class="text-xs bg-emerald-50/95 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">
           กำลังเชื่อมต่อ Firebase...
         </span>
       </div>
 
       <!-- Quick Date Shortcuts -->
       <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
-        <button type="button" data-quick-date="today" class="quick-date shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-medium border border-emerald-200">วันนี้</button>
-        <button type="button" data-quick-date="tomorrow" class="quick-date shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-medium border border-emerald-200">พรุ่งนี้</button>
-        <button type="button" data-quick-date="2026-12-31" class="quick-date shrink-0 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-950 font-medium border border-amber-200">31 ธ.ค.</button>
+        <button type="button" data-quick-date="today" class="quick-date shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50/95 hover:bg-emerald-100 text-emerald-900 font-medium border border-emerald-200">วันนี้</button>
+        <button type="button" data-quick-date="tomorrow" class="quick-date shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50/95 hover:bg-emerald-100 text-emerald-900 font-medium border border-emerald-200">พรุ่งนี้</button>
+        <button type="button" data-quick-date="2026-12-31" class="quick-date shrink-0 px-2.5 py-1 rounded-lg bg-amber-50/95 hover:bg-amber-100 text-amber-950 font-medium border border-amber-200">31 ธ.ค.</button>
         <div id="dbDateChips" class="flex items-center gap-1.5"></div>
       </div>
 
-      <p class="text-[11px] text-emerald-900 bg-emerald-50/70 rounded-xl px-3 py-1.5">
+      <p class="text-[11px] text-emerald-950 bg-emerald-50/85 border border-emerald-200/70 rounded-xl px-3 py-1.5">
         💡 <b>วิธีจองง่ายๆ:</b> เลือกวันที่ด้านบน แล้วแตะปุ่มล็อคสีเขียวเพื่อดูรายละเอียดโซนและคัดลอกข้อความส่งแชทเพจได้เลยครับ (เหมาลาน: อา.–พฤ. ฿2,000 / ศ.–ส. ฿3,000 • วันหยุดพิเศษงดเหมาลาน)
       </p>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium pt-1 border-t border-emerald-50">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium pt-1 border-t border-emerald-100/90">
         <!-- Guest Legend -->
         <div id="guestLegend" class="flex flex-wrap items-center gap-4">
-          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="guestCountFree">47</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> เต็ม (<span id="guestCountFull">0</span>)</span>
-          <span id="guestBuyoutLegend" class="hidden items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลานแล้ว</span>
+          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="guestCountFree">47</span>)</span>
+          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> เต็ม (<span id="guestCountFull">0</span>)</span>
+          <span id="guestBuyoutLegend" class="hidden items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลานแล้ว</span>
         </div>
 
         <!-- Admin Legend -->
         <div id="adminLegend" class="hidden flex flex-wrap items-center gap-3">
-          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">47</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลาน</span>
+          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">47</span>)</span>
+          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
+          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
+          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลาน</span>
         </div>
 
         <span id="matchedPathLabel" class="hidden text-[11px] text-gray-500"></span>
       </div>
     </section>
-
     <!-- Sticky Zone Jump Bar -->
     <nav class="sticky top-[60px] z-20 bg-white/95 backdrop-blur border border-emerald-200 rounded-2xl p-2 shadow-sm flex items-center gap-1.5 overflow-x-auto text-xs font-semibold">
       <button type="button" id="btnToggleMap" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-300">
