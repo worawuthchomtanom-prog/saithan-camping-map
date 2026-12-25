@@ -24,6 +24,40 @@
       border: 2px solid rgba(255, 255, 255, 0.85);
       flex-shrink: 0;
     }
+    .booking-hero-logo {
+      position: relative;
+      overflow: hidden;
+      background-color: #faf7f0;
+    }
+    .booking-hero-logo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("./logo.png.PNG");
+      background-repeat: no-repeat;
+      background-position: center 45%;
+      background-size: min(74%, 340px);
+      opacity: 0.36;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .booking-hero-logo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(250, 247, 240, 0.56) 55%,
+        rgba(255, 255, 255, 0.80) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+    .booking-hero-logo > * {
+      position: relative;
+      z-index: 2;
+    }
     .slot-tile {
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
@@ -36,7 +70,7 @@
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <img
-          src="logo.png.PNG"
+          src="./logo.png.PNG"
           alt="โลโก้ สายธารเพื่อนผึ้งแคมป์"
           class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-xl bg-[#faf7f0] border-2 border-white/80 shrink-0 shadow-sm"
         />
@@ -97,22 +131,23 @@
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium pt-1 border-t border-emerald-100/90">
         <!-- Guest Legend -->
         <div id="guestLegend" class="flex flex-wrap items-center gap-4">
-          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="guestCountFree">47</span>)</span>
-          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> เต็ม (<span id="guestCountFull">0</span>)</span>
-          <span id="guestBuyoutLegend" class="hidden items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลานแล้ว</span>
+          <span class="flex items-center gap-1.5 bg-white/85 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="guestCountFree">47</span>)</span>
+          <span class="flex items-center gap-1.5 bg-white/85 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> เต็ม (<span id="guestCountFull">0</span>)</span>
+          <span id="guestBuyoutLegend" class="hidden items-center gap-1.5 bg-white/85 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลานแล้ว</span>
         </div>
 
         <!-- Admin Legend -->
         <div id="adminLegend" class="hidden flex flex-wrap items-center gap-3">
-          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">47</span>)</span>
-          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
-          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
-          <span class="flex items-center gap-1.5 bg-white/80 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลาน</span>
+          <span class="flex items-center gap-1.5 bg-white/85 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">47</span>)</span>
+          <span class="flex items-center gap-1.5 bg-white/85 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
+          <span class="flex items-center gap-1.5 bg-white/85 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
+          <span class="flex items-center gap-1.5 bg-white/85 px-2 py-0.5 rounded-lg"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลาน</span>
         </div>
 
         <span id="matchedPathLabel" class="hidden text-[11px] text-gray-500"></span>
       </div>
     </section>
+
     <!-- Sticky Zone Jump Bar -->
     <nav class="sticky top-[60px] z-20 bg-white/95 backdrop-blur border border-emerald-200 rounded-2xl p-2 shadow-sm flex items-center gap-1.5 overflow-x-auto text-xs font-semibold">
       <button type="button" id="btnToggleMap" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-300">
@@ -536,7 +571,7 @@
 
     function getBuyoutRateForDate(dateStr) {
       const [y, m, d] = dateStr.split("-").map(Number);
-      const day = new Date(y, (m || 1) - 1, d || 1).getDay(); // 0=Sun, 5=Fri, 6=Sat
+      const day = new Date(y, (m || 1) - 1, d || 1).getDay();
       const isWeekend = day === 5 || day === 6;
       const isHoliday = specialHolidays.has(dateStr);
       return {
@@ -760,7 +795,6 @@
         sumTotal = Number(currentBuyout.totalPrice) || 0;
         sumPaid = Number(currentBuyout.paidAmount) || 0;
         sumDue = Number(currentBuyout.balanceDue) || 0;
-        rowsToRender = [];
       } else {
         ALL_SLOTS.forEach((slotId) => {
           const { raw } = lookupSlotEntry(currentBookings, slotId);
@@ -954,7 +988,6 @@
       });
     });
 
-    // Buyout Modal Logic
     const buyoutTotalEl = document.getElementById("buyoutTotal");
     const buyoutPaidEl = document.getElementById("buyoutPaid");
     const buyoutDueEl = document.getElementById("buyoutDue");
@@ -1024,7 +1057,6 @@
       }
     });
 
-    // Holidays Modal
     document.getElementById("btnManageHolidays").addEventListener("click", () => {
       document.getElementById("holidayTextarea").value = Array.from(specialHolidays).sort().join(", ");
       document.getElementById("holidayModal").classList.remove("hidden");
