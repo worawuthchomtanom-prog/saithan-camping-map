@@ -14,27 +14,16 @@
       font-family: 'Prompt', sans-serif;
       background: linear-gradient(180deg, #e5f3d5 0%, #f4f9ee 55%, #dff1f8 100%);
       color: #1f2937;
-      position: relative;
-      z-index: 0;
     }
-
-    /* โลโก้ลายน้ำจาง ๆ อยู่กลางหน้าจอตลอดเวลา */
-    body::before {
-      content: "";
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-image: url('logo.png.PNG'); /* ตรงกับชื่อไฟล์บน GitHub */[span_1](start_span)[span_1](end_span)
-      background-repeat: no-repeat;
-      background-position: center center;
-      background-size: min(75vw, 420px);
-      opacity: 0.08;
-      pointer-events: none;
-      z-index: -1;
+    .brand-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 14px;
+      background: #faf7f0;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
     }
-
     .slot-tile {
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
@@ -42,7 +31,6 @@
   </style>
 </head>
 <body class="min-h-screen pb-16">
-
   <!-- Header -->
   <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
