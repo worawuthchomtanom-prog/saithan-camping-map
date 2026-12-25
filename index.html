@@ -15,15 +15,6 @@
       background: linear-gradient(180deg, #e5f3d5 0%, #f4f9ee 55%, #dff1f8 100%);
       color: #1f2937;
     }
-    .brand-logo {
-      width: 56px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 14px;
-      background: #faf7f0;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      flex-shrink: 0;
-    }
     .booking-hero-logo {
       position: relative;
       overflow: hidden;
@@ -57,6 +48,14 @@
     .booking-hero-logo > * {
       position: relative;
       z-index: 2;
+    }
+    .zone-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 12px;
+      flex-shrink: 0;
+      cursor: pointer;
     }
     .slot-tile {
       transition: transform 0.12s ease, box-shadow 0.12s ease;
@@ -167,8 +166,8 @@
         <span class="text-xs font-bold text-emerald-950">แผนผังลาน IMG_9325.JPEG (แตะที่รูปเพื่อเปิดภาพเต็ม)</span>
         <button type="button" id="btnHideMap" class="text-xs text-gray-500 hover:text-gray-800">ซ่อนรูป</button>
       </div>
-      <a href="IMG_9325.JPEG" target="_blank" class="block overflow-hidden rounded-xl border border-emerald-100">
-        <img src="IMG_9325.JPEG" alt="แผนผังสายธารเพื่อนผึ้งแคมป์" class="w-full h-auto object-cover" />
+      <a href="./IMG_9325.JPEG" target="_blank" class="block overflow-hidden rounded-xl border border-emerald-100">
+        <img src="./IMG_9325.JPEG" alt="แผนผังสายธารเพื่อนผึ้งแคมป์" class="w-full h-auto object-cover" />
       </a>
     </div>
 
@@ -229,10 +228,21 @@
 
     <!-- Zone B Lawn -->
     <section id="zone-bg" class="scroll-mt-28 bg-white rounded-2xl shadow-sm border-2 border-emerald-600/30 p-3.5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-1">
-        <div>
-          <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌱 โซน B สนามหญ้า (15 ล็อค)</h2>
-          <p class="text-[11px] text-gray-500">ลานหญ้ากว้าง ใกล้ลานจอดรถและห้องน้ำ เดินทางสะดวก เหมาะกับครอบครัวและกลุ่มเพื่อน</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            src="./zone_BG.jpg"
+            alt="โซน B สนามหญ้า"
+            class="zone-thumb border border-emerald-200 shadow-sm"
+            data-preview-title="🌱 โซน B สนามหญ้า (Bg1–Bg15)"
+            data-preview-src="./zone_BG.jpg"
+            data-preview-desc="ลานหญ้ากว้าง ใกล้ลานจอดรถและห้องน้ำ เดินทางสะดวก เหมาะกับครอบครัวและกลุ่มเพื่อน"
+            onerror="this.style.display='none'"
+          />
+          <div class="min-w-0">
+            <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌱 โซน B สนามหญ้า (15 ล็อค)</h2>
+            <p class="text-[11px] text-gray-500">ลานหญ้ากว้าง ใกล้ลานจอดรถและห้องน้ำ เดินทางสะดวก • แตะรูปเพื่อขยาย</p>
+          </div>
         </div>
         <span class="zone-lock-badge text-xs text-gray-500">Bg1–Bg15</span>
       </div>
@@ -241,10 +251,21 @@
 
     <!-- Zone B Riverside -->
     <section id="zone-riverside" class="scroll-mt-28 bg-white rounded-2xl shadow-sm border-2 border-sky-600/30 p-3.5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-1">
-        <div>
-          <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน B ริมน้ำ (5 ล็อค)</h2>
-          <p class="text-[11px] text-gray-500">ติดริมแม่น้ำภาชี วิวเปิดโล่ง รับลมเย็นทั้งวัน ใกล้ศาลาพักผ่อนและจุดลงคายัค</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            src="./zone_BR.jpeg"
+            alt="โซน B ริมน้ำ"
+            class="zone-thumb border border-sky-200 shadow-sm"
+            data-preview-title="🌊 โซน B ริมน้ำ (Br1–Br5)"
+            data-preview-src="./zone_BR.jpeg"
+            data-preview-desc="ติดริมแม่น้ำภาชี วิวเปิดโล่ง รับลมเย็นทั้งวัน ใกล้ศาลาพักผ่อนและจุดลงคายัค"
+            onerror="this.style.display='none'"
+          />
+          <div class="min-w-0">
+            <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน B ริมน้ำ (5 ล็อค)</h2>
+            <p class="text-[11px] text-gray-500">ติดริมแม่น้ำภาชี ใกล้ศาลาพักผ่อนและจุดลงคายัค • แตะรูปเพื่อขยาย</p>
+          </div>
         </div>
         <span class="zone-lock-badge text-xs text-gray-500">Br1–Br5</span>
       </div>
@@ -253,10 +274,21 @@
 
     <!-- Rock Corner Zone -->
     <section id="zone-rk" class="scroll-mt-28 bg-white rounded-2xl shadow-sm border-2 border-amber-600/40 p-3.5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-1">
-        <div>
-          <h2 class="font-bold text-amber-950 text-sm sm:text-base">🪨 มุมโขดหิน • ระเบียงไม้ & เปลตาข่าย (1 ล็อค)</h2>
-          <p class="text-[11px] text-gray-500">ติดโขดหินใหญ่ริมแม่น้ำภาชี มีระเบียงไม้และเปลตาข่ายนั่งชิล (ระหว่าง Br5 และ Aj7)</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            src="./zone_RK.JPG"
+            alt="มุมโขดหิน"
+            class="zone-thumb border border-amber-200 shadow-sm"
+            data-preview-title="🪨 มุมโขดหิน (RK1)"
+            data-preview-src="./zone_RK.JPG"
+            data-preview-desc="ติดโขดหินใหญ่ริมแม่น้ำภาชี มีระเบียงไม้และเปลตาข่ายนั่งชิล (ระหว่าง Br5 และ Aj7)"
+            onerror="this.style.display='none'"
+          />
+          <div class="min-w-0">
+            <h2 class="font-bold text-amber-950 text-sm sm:text-base">🪨 มุมโขดหิน • ระเบียงไม้ & เปลตาข่าย (1 ล็อค)</h2>
+            <p class="text-[11px] text-gray-500">ติดโขดหินใหญ่ริมแม่น้ำภาชี ระหว่าง Br5 และ Aj7 • แตะรูปเพื่อขยาย</p>
+          </div>
         </div>
         <span class="zone-lock-badge text-xs text-gray-500">RK1</span>
       </div>
@@ -273,10 +305,21 @@
 
     <!-- Pine Zone -->
     <section id="zone-ps" class="scroll-mt-28 bg-white rounded-2xl shadow-sm border-2 border-emerald-800/40 p-3.5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-1">
-        <div>
-          <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌲 โซนป่าสน (10 ล็อค)</h2>
-          <p class="text-[11px] text-gray-500">ร่มเงาต้นสนสวยตลอดวัน แสงถ่ายรูปฟีลเกาหลี เป็นส่วนตัว เหมาะกับสายถ่ายรูป</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            src="./zone_ps.JPG"
+            alt="โซนป่าสน"
+            class="zone-thumb border border-emerald-200 shadow-sm"
+            data-preview-title="🌲 โซนป่าสน (PS1–PS10)"
+            data-preview-src="./zone_ps.JPG"
+            data-preview-desc="ร่มเงาต้นสนสวยตลอดวัน แสงถ่ายรูปฟีลเกาหลี เป็นส่วนตัว เหมาะกับสายถ่ายรูป"
+            onerror="this.style.display='none'"
+          />
+          <div class="min-w-0">
+            <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌲 โซนป่าสน (10 ล็อค)</h2>
+            <p class="text-[11px] text-gray-500">ร่มเงาต้นสนสวยตลอดวัน แสงถ่ายรูปฟีลเกาหลี • แตะรูปเพื่อขยาย</p>
+          </div>
         </div>
         <span class="zone-lock-badge text-xs text-gray-500">แถวบน PS1–3, 9–10 • แถวล่าง PS4–8</span>
       </div>
@@ -288,10 +331,21 @@
 
     <!-- Zone A Chamchuri -->
     <section id="zone-aj" class="scroll-mt-28 bg-white rounded-2xl shadow-sm border-2 border-lime-700/40 p-3.5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-1">
-        <div>
-          <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌳 โซน A จามจุรี (12 ล็อค)</h2>
-          <p class="text-[11px] text-gray-500">ใต้ร่มไม้จามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มใหญ่ที่อยากกางติดกัน</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            src="./zone_aj.jpeg"
+            alt="โซน A จามจุรี"
+            class="zone-thumb border border-lime-200 shadow-sm"
+            data-preview-title="🌳 โซน A จามจุรี (Aj1–Aj12)"
+            data-preview-src="./zone_aj.jpeg"
+            data-preview-desc="ใต้ร่มไม้จามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มใหญ่ที่อยากกางติดกัน"
+            onerror="this.style.display='none'"
+          />
+          <div class="min-w-0">
+            <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌳 โซน A จามจุรี (12 ล็อค)</h2>
+            <p class="text-[11px] text-gray-500">ใต้ร่มไม้จามจุรีใหญ่ เย็นสบายไม่ร้อน • แตะรูปเพื่อขยาย</p>
+          </div>
         </div>
         <span class="zone-lock-badge text-xs text-gray-500">Aj1–Aj12</span>
       </div>
@@ -303,10 +357,21 @@
 
     <!-- Zone A Riverside -->
     <section id="zone-ar" class="scroll-mt-28 bg-white rounded-2xl shadow-sm border-2 border-sky-700/40 p-3.5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-1">
-        <div>
-          <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน A ริมน้ำ (4 ล็อค)</h2>
-          <p class="text-[11px] text-gray-500">มุมสงบติดริมน้ำภาชี ฟังเสียงน้ำไหลชัด เหมาะกับคนที่ชอบความเป็นส่วนตัวสูง</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            src="./zone_ar.JPG"
+            alt="โซน A ริมน้ำ"
+            class="zone-thumb border border-sky-200 shadow-sm"
+            data-preview-title="🌊 โซน A ริมน้ำ (Ar1–Ar4)"
+            data-preview-src="./zone_ar.JPG"
+            data-preview-desc="มุมสงบติดริมน้ำภาชี ฟังเสียงน้ำไหลชัด เหมาะกับคนที่ชอบความเป็นส่วนตัวสูง"
+            onerror="this.style.display='none'"
+          />
+          <div class="min-w-0">
+            <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน A ริมน้ำ (4 ล็อค)</h2>
+            <p class="text-[11px] text-gray-500">มุมสงบติดริมน้ำภาชี ฟังเสียงน้ำไหลชัด • แตะรูปเพื่อขยาย</p>
+          </div>
         </div>
         <span class="zone-lock-badge text-xs text-gray-500">Ar1–Ar4</span>
       </div>
@@ -348,12 +413,15 @@
     </section>
   </main>
 
-  <!-- Guest Slot / Facility Info Modal -->
-  <div id="infoModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+  <!-- Guest Slot / Facility Info Modal (Supports Image Preview) -->
+  <div id="infoModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
       <div class="flex items-start justify-between gap-2">
         <h3 id="infoTitle" class="text-base font-bold text-emerald-950"></h3>
         <span id="infoBadge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full shrink-0"></span>
+      </div>
+      <div id="infoImageWrap" class="hidden overflow-hidden rounded-xl border border-emerald-100 bg-slate-50">
+        <img id="infoImage" src="" alt="" class="w-full max-h-64 object-cover" onerror="document.getElementById('infoImageWrap').classList.add('hidden')" />
       </div>
       <p id="infoDesc" class="text-sm text-gray-600 leading-relaxed"></p>
       <p id="infoTip" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2"></p>
@@ -539,19 +607,48 @@
     });
 
     const FACILITY_INFO = {
-      checkin: ["🏠 เช็กอิน / บ้านพัก", "จุดลงทะเบียนรับบัตรล็อค แนะนำจุดต่อไฟ กติกาการใช้เสียง (เงียบสงบหลัง 22.00 น.) และจุดพายเรือคายัค"],
-      restroom: ["🚻 ห้องน้ำ ช-ญ", "ห้องน้ำรวมแยกชาย-หญิง ดูแลความสะอาดตลอดวัน อยู่ใกล้โซน B สนามหญ้าและทางเดินกลาง"],
-      shower: ["🚿 จุดอาบน้ำ", "ห้องอาบน้ำแยกสัดส่วน เดินจากทุกโซนสะดวก รบกวนช่วยกันรักษาความสะอาดหลังใช้งาน"],
-      pavilion: ["🛖 ศาลาพักผ่อน", "ศาลาส่วนกลางใกล้ริมน้ำแม่น้ำภาชี สำหรับนั่งพักชมวิว หรือหลบแดด/ฝน"],
+      checkin: [
+        "🏠 เช็กอิน / บ้านพัก",
+        "จุดลงทะเบียนรับบัตรล็อค แนะนำจุดต่อไฟ กติกาการใช้เสียง (เงียบสงบหลัง 22.00 น.) และจุดพายเรือคายัค",
+        "./check_in.jpeg",
+        "ติดต่อที่จุดเช็กอินด้านหน้าลานเมื่อมาถึงครับ"
+      ],
+      restroom: [
+        "🚻 ห้องน้ำ ช-ญ",
+        "ที่ลานห้องน้ำและจุดอาบน้ำจะรวมกันในห้องเดียว แต่แยกฝั่งชาย-หญิงชัดเจน ดูแลความสะอาดตลอดวัน อยู่ใกล้โซน B สนามหญ้าและทางเดินกลาง",
+        "./toilet.jpeg",
+        "หมายเหตุ: ที่ลานห้องน้ำและอาบน้ำจะรวมกันในห้องเดียว แต่แยกชาย-หญิง"
+      ],
+      shower: [
+        "🚿 จุดอาบน้ำ",
+        "ที่ลานห้องน้ำและจุดอาบน้ำจะรวมกันในห้องเดียว แต่แยกฝั่งชาย-หญิง เดินจากทุกโซนสะดวก รบกวนช่วยกันรักษาความสะอาดหลังใช้งาน",
+        "./toilet.jpeg",
+        "หมายเหตุ: ที่ลานห้องน้ำและอาบน้ำจะรวมกันในห้องเดียว แต่แยกชาย-หญิง"
+      ],
+      pavilion: [
+        "🛖 ศาลาพักผ่อน",
+        "ศาลาส่วนกลางใกล้ริมน้ำแม่น้ำภาชี สำหรับนั่งพักชมวิว รับลม หรือหลบแดด/ฝน",
+        "./Sala.jpeg",
+        "พื้นที่ส่วนกลางใช้ร่วมกันได้ทุกโซนครับ"
+      ],
     };
 
     const ZONE_DESC = {
       "โซนป่าสน": "ร่มเงาต้นสนสวยตลอดวัน แสงถ่ายรูปฟีลเกาหลี เป็นส่วนตัว เหมาะกับคู่รักและสายถ่ายรูป",
       "โซน B สนามหญ้า": "ลานหญ้ากว้าง ใกล้ลานจอดรถและห้องน้ำ เดินทางและขนของสะดวก เหมาะกับครอบครัว",
-      "โซน A จามจุรี": "ใต้ร่มไม้จามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มเพื่อนที่อยากกางติดกัน",
+      "โซน A จามจุรี": "ใต้ร่มไม้จามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มใหญ่ที่อยากกางติดกัน",
       "โซน B ริมน้ำ": "ติดริมแม่น้ำภาชี วิวเปิดโล่ง รับลมเย็น ใกล้ศาลาพักผ่อนและจุดลงพายเรือคายัค",
       "โซน A ริมน้ำ": "มุมสงบติดริมน้ำภาชี ฟังเสียงน้ำไหลชัด เหมาะกับคนที่ชอบความเป็นส่วนตัวสูง",
       "มุมโขดหิน": "ติดโขดหินใหญ่ริมแม่น้ำภาชี มีระเบียงไม้และเปลตาข่ายนั่งชิล ชมวิวแม่น้ำใกล้ชิด",
+    };
+
+    const ZONE_IMAGES = {
+      "โซนป่าสน": "./zone_ps.JPG",
+      "โซน B สนามหญ้า": "./zone_BG.jpg",
+      "โซน A จามจุรี": "./zone_aj.jpeg",
+      "โซน B ริมน้ำ": "./zone_BR.jpeg",
+      "โซน A ริมน้ำ": "./zone_ar.JPG",
+      "มุมโขดหิน": "./zone_RK.JPG",
     };
 
     const DEFAULT_PIN = "2529";
@@ -668,7 +765,7 @@
       return name.replace(/\s+/g, " ").replace(/^คุณ\s*/u, "").trim().toLowerCase();
     }
 
-    function showGuestModal({ title, badgeText, badgeCls, desc, tip, inquiryText = "" }) {
+    function showGuestModal({ title, badgeText, badgeCls, desc, tip, imageSrc = "", inquiryText = "" }) {
       document.getElementById("infoTitle").textContent = title;
       const badge = document.getElementById("infoBadge");
       if (badgeText) {
@@ -678,6 +775,18 @@
       } else {
         badge.classList.add("hidden");
       }
+
+      const imgWrap = document.getElementById("infoImageWrap");
+      const imgEl = document.getElementById("infoImage");
+      if (imageSrc) {
+        imgEl.src = imageSrc;
+        imgEl.alt = title;
+        imgWrap.classList.remove("hidden");
+      } else {
+        imgEl.src = "";
+        imgWrap.classList.add("hidden");
+      }
+
       document.getElementById("infoDesc").textContent = desc;
       const tipEl = document.getElementById("infoTip");
       if (tip) {
@@ -745,6 +854,7 @@
               badgeText: d.booked ? "เต็มแล้ว" : "ว่างพร้อมจอง",
               badgeCls: d.booked ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700",
               desc: ZONE_DESC[zName] || "",
+              imageSrc: ZONE_IMAGES[zName] || "",
               tip: d.booked
                 ? "ล็อคนี้มีผู้จองแล้วในวันที่เลือก ลองเลือกล็อคสีเขียวที่ยังว่าง หรือเปลี่ยนวันที่เข้าพักครับ"
                 : "กดปุ่มด้านล่างเพื่อคัดลอกข้อความ แล้วนำไปวางในแชทเพจได้เลยครับ (งดใช้เสียงหลัง 22.00 น.)",
@@ -1219,10 +1329,22 @@
       catch (err) { alert(`คืนสถานะว่างไม่สำเร็จ: ${err.message}`); }
     });
 
+    // Click thumbnail to preview larger zone image
+    document.querySelectorAll("[data-preview-src]").forEach((img) => {
+      img.addEventListener("click", () => {
+        showGuestModal({
+          title: img.dataset.previewTitle || "",
+          desc: img.dataset.previewDesc || "",
+          imageSrc: img.dataset.previewSrc || "",
+        });
+      });
+    });
+
+    // Facilities buttons with images
     document.querySelectorAll(".info-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const [title, desc] = FACILITY_INFO[btn.dataset.info];
-        showGuestModal({ title, desc });
+        const [title, desc, imageSrc, tip] = FACILITY_INFO[btn.dataset.info];
+        showGuestModal({ title, desc, imageSrc, tip });
       });
     });
 
