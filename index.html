@@ -43,12 +43,24 @@
 
   <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 space-y-3">
 
+    <!-- Buyout Lock Banner (Shown when date is bought out) -->
+    <div id="buyoutBanner" class="hidden bg-purple-900 text-white rounded-2xl px-4 py-3 shadow-md border-2 border-purple-300 flex flex-wrap items-center justify-between gap-2">
+      <div class="space-y-0.5">
+        <div class="text-sm sm:text-base font-bold text-amber-300">🔒 วันนี้ถูกจองเหมาลานทั้งลานแล้ว — งดรับจองรายล็อคทุกโซน</div>
+        <div id="buyoutBannerDetail" class="text-xs text-purple-100"></div>
+      </div>
+      <button id="btnManageBuyoutFromBanner" class="hidden text-xs bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold px-3 py-1.5 rounded-lg">
+        จัดการเหมาลาน
+      </button>
+    </div>
+
     <!-- Date & Status Bar -->
     <section class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-3.5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <label for="bookingDate" class="text-sm font-semibold text-emerald-950">วันที่เข้าพัก:</label>
           <input type="date" id="bookingDate" class="border border-emerald-300 rounded-xl px-3 py-1.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <span id="dayPriceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-800"></span>
         </div>
         <span id="syncBadge" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full">
           กำลังเชื่อมต่อ Firebase...
@@ -64,21 +76,23 @@
       </div>
 
       <p class="text-[11px] text-emerald-900 bg-emerald-50/70 rounded-xl px-3 py-1.5">
-        💡 <b>วิธีจองง่ายๆ:</b> เลือกวันที่ด้านบน แล้วแตะปุ่มล็อคสีเขียวเพื่อดูรายละเอียดโซนและคัดลอกข้อความส่งแชทเพจได้เลยครับ
+        💡 <b>วิธีจองง่ายๆ:</b> เลือกวันที่ด้านบน แล้วแตะปุ่มล็อคสีเขียวเพื่อดูรายละเอียดโซนและคัดลอกข้อความส่งแชทเพจได้เลยครับ (เหมาลาน: อา.–พฤ. ฿2,000 / ศ.–ส. ฿3,000 • วันหยุดพิเศษงดเหมาลาน)
       </p>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium pt-1 border-t border-emerald-50">
-        <!-- Guest Legend: Only Free & Full -->
+        <!-- Guest Legend -->
         <div id="guestLegend" class="flex flex-wrap items-center gap-4">
           <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="guestCountFree">47</span>)</span>
           <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> เต็ม (<span id="guestCountFull">0</span>)</span>
+          <span id="guestBuyoutLegend" class="hidden items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลานแล้ว</span>
         </div>
 
         <!-- Admin Legend -->
         <div id="adminLegend" class="hidden flex flex-wrap items-center gap-3">
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">47</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> ว่าง (<span id="countFree">47</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> จ่ายครบ (<span id="countPaidSlots">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> มัดจำ/ค้าง (<span id="countPending">0</span>)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-purple-700 inline-block"></span> เหมาลาน</span>
         </div>
 
         <span id="matchedPathLabel" class="hidden text-[11px] text-gray-500"></span>
@@ -109,14 +123,20 @@
       </a>
     </div>
 
-    <!-- Admin Revenue Panel (Hidden from guests) -->
+    <!-- Admin Revenue & Buyout Panel (Hidden from guests) -->
     <section id="adminRevenuePanel" class="hidden bg-emerald-950 text-white rounded-2xl shadow-md p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-800 pb-3">
         <div>
-          <h2 class="text-base font-semibold text-amber-300">สรุปรายได้เฉพาะแอดมิน</h2>
+          <h2 class="text-base font-semibold text-amber-300">สรุปรายได้ & จัดการเหมาลาน</h2>
           <p class="text-xs text-emerald-200">ซ่อนจากลูกค้าทั่วไป • วันที่ <span id="revDateLabel">-</span></p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button id="btnBuyoutModal" class="text-xs bg-purple-600 hover:bg-purple-500 text-white font-bold px-3 py-1.5 rounded-lg border border-purple-300">
+            🏕️ จองเหมาลาน
+          </button>
+          <button id="btnManageHolidays" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 px-3 py-1.5 rounded-lg border border-amber-400/50">
+            ตั้งค่าวันหยุดพิเศษ
+          </button>
           <button id="btnCopySummary" class="text-xs bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold px-3 py-1.5 rounded-lg">
             คัดลอกสรุปยอด
           </button>
@@ -124,7 +144,7 @@
             ตรวจโหนด Firebase
           </button>
           <button id="btnChangePin" class="text-xs bg-emerald-800 hover:bg-emerald-700 text-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-700">
-            เปลี่ยน PIN (ทุกเครื่อง)
+            เปลี่ยน PIN
           </button>
         </div>
       </div>
@@ -165,7 +185,7 @@
           <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌱 โซน B สนามหญ้า (15 ล็อค)</h2>
           <p class="text-[11px] text-gray-500">ลานหญ้ากว้าง ใกล้ลานจอดรถและห้องน้ำ เดินทางสะดวก เหมาะกับครอบครัวและกลุ่มเพื่อน</p>
         </div>
-        <span class="text-xs text-gray-500">Bg1–Bg15</span>
+        <span class="zone-lock-badge text-xs text-gray-500">Bg1–Bg15</span>
       </div>
       <div id="map-bg" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
     </section>
@@ -177,19 +197,19 @@
           <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน B ริมน้ำ (5 ล็อค)</h2>
           <p class="text-[11px] text-gray-500">ติดริมแม่น้ำภาชี วิวเปิดโล่ง รับลมเย็นทั้งวัน ใกล้ศาลาพักผ่อนและจุดลงคายัค</p>
         </div>
-        <span class="text-xs text-gray-500">Br1–Br5</span>
+        <span class="zone-lock-badge text-xs text-gray-500">Br1–Br5</span>
       </div>
       <div id="map-br" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
     </section>
 
-    <!-- Rock Corner Zone (Between Br5 & Aj7) -->
+    <!-- Rock Corner Zone -->
     <section id="zone-rk" class="scroll-mt-28 bg-white rounded-2xl shadow-sm border-2 border-amber-600/40 p-3.5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-1">
         <div>
           <h2 class="font-bold text-amber-950 text-sm sm:text-base">🪨 มุมโขดหิน • ระเบียงไม้ & เปลตาข่าย (1 ล็อค)</h2>
           <p class="text-[11px] text-gray-500">ติดโขดหินใหญ่ริมแม่น้ำภาชี มีระเบียงไม้และเปลตาข่ายนั่งชิล (ระหว่าง Br5 และ Aj7)</p>
         </div>
-        <span class="text-xs text-gray-500">RK1</span>
+        <span class="zone-lock-badge text-xs text-gray-500">RK1</span>
       </div>
       <div id="map-rk" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2"></div>
     </section>
@@ -209,7 +229,7 @@
           <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌲 โซนป่าสน (10 ล็อค)</h2>
           <p class="text-[11px] text-gray-500">ร่มเงาต้นสนสวยตลอดวัน แสงถ่ายรูปฟีลเกาหลี เป็นส่วนตัว เหมาะกับสายถ่ายรูป</p>
         </div>
-        <span class="text-xs text-gray-500">แถวบน PS1–3, 9–10 • แถวล่าง PS4–8</span>
+        <span class="zone-lock-badge text-xs text-gray-500">แถวบน PS1–3, 9–10 • แถวล่าง PS4–8</span>
       </div>
       <div class="space-y-1.5 sm:space-y-2">
         <div id="map-ps-top" class="grid grid-cols-5 gap-1.5 sm:gap-2"></div>
@@ -224,7 +244,7 @@
           <h2 class="font-bold text-emerald-950 text-sm sm:text-base">🌳 โซน A จามจุรี (12 ล็อค)</h2>
           <p class="text-[11px] text-gray-500">ใต้ร่มไม้จามจุรีใหญ่ เย็นสบายไม่ร้อน เหมาะกับสายชิลและกลุ่มใหญ่ที่อยากกางติดกัน</p>
         </div>
-        <span class="text-xs text-gray-500">Aj1–Aj12</span>
+        <span class="zone-lock-badge text-xs text-gray-500">Aj1–Aj12</span>
       </div>
       <div class="space-y-1.5 sm:space-y-2">
         <div id="map-aj-top" class="grid grid-cols-6 gap-1.5 sm:gap-2"></div>
@@ -239,7 +259,7 @@
           <h2 class="font-bold text-sky-950 text-sm sm:text-base">🌊 โซน A ริมน้ำ (4 ล็อค)</h2>
           <p class="text-[11px] text-gray-500">มุมสงบติดริมน้ำภาชี ฟังเสียงน้ำไหลชัด เหมาะกับคนที่ชอบความเป็นส่วนตัวสูง</p>
         </div>
-        <span class="text-xs text-gray-500">Ar1–Ar4</span>
+        <span class="zone-lock-badge text-xs text-gray-500">Ar1–Ar4</span>
       </div>
       <div id="map-ar" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
     </section>
@@ -251,7 +271,7 @@
       <span>🛶 พายเรือคายัค</span>
     </div>
 
-    <!-- Admin Booking Table (Grouped by Customer) -->
+    <!-- Admin Booking Table -->
     <section id="adminListSection" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-4">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h3 class="font-semibold text-emerald-950">สรุปบิลรายลูกค้า & ค้างชำระ</h3>
@@ -304,6 +324,70 @@
       <div class="flex justify-end gap-2">
         <button id="btnCancelPin" class="px-4 py-2 text-sm rounded-xl bg-gray-100">ยกเลิก</button>
         <button id="btnConfirmPin" class="px-4 py-2 text-sm rounded-xl bg-emerald-800 text-white font-semibold">ปลดล็อก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buyout Modal -->
+  <div id="buyoutModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <div>
+          <h3 class="text-base font-bold text-purple-950">🏕️ จองเหมาลานทั้งลาน (47 ล็อค)</h3>
+          <p id="buyoutDateInfo" class="text-xs text-gray-500"></p>
+        </div>
+        <button id="btnCloseBuyoutModal" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
+      </div>
+
+      <div id="buyoutHolidayAlert" class="hidden bg-rose-50 border border-rose-300 text-rose-800 text-xs rounded-xl p-3 font-medium">
+        ⛔ วันนี้เป็นวันหยุดพิเศษ งดให้บริการเหมาลานครับ (สามารถกด "ตั้งค่าวันหยุดพิเศษ" เพื่อแก้ไขได้)
+      </div>
+
+      <div id="buyoutConflictAlert" class="hidden bg-amber-50 border border-amber-300 text-amber-900 text-xs rounded-xl p-3 font-medium"></div>
+
+      <div id="buyoutFormFields" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">ชื่อผู้เหมา / กลุ่ม</label>
+          <input type="text" id="buyoutCustomer" placeholder="เช่น คุณต้น • กลุ่มทริปเหมาลาน" class="w-full border rounded-xl px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">ราคาเหมา</label>
+            <input type="number" id="buyoutTotal" min="0" step="100" class="w-full border rounded-xl px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-emerald-800 mb-1">มัดจำ/จ่ายแล้ว</label>
+            <input type="number" id="buyoutPaid" min="0" step="100" class="w-full border border-emerald-300 rounded-xl px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-rose-700 mb-1">คงค้าง</label>
+            <input type="number" id="buyoutDue" min="0" step="100" class="w-full border border-rose-300 bg-rose-50/40 rounded-xl px-2.5 py-2 font-semibold" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button id="btnCancelBuyout" class="hidden px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-rose-50 text-rose-700 font-semibold">ยกเลิกเหมาลาน</button>
+        <div class="ml-auto flex gap-2">
+          <button id="btnCloseBuyout2" class="px-3.5 py-2 text-sm rounded-xl bg-gray-100">ปิด</button>
+          <button id="btnSaveBuyout" class="px-4 py-2 text-sm rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-semibold">ยืนยันเหมาลาน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Holidays Modal -->
+  <div id="holidayModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-base font-bold text-emerald-950">ตั้งค่าวันหยุดพิเศษ (งดเหมาลาน)</h3>
+        <button id="btnCloseHoliday" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
+      </div>
+      <p class="text-xs text-gray-500">ใส่วันที่แบบ YYYY-MM-DD คั่นด้วยจุลภาค เช่น 2026-12-31, 2027-01-01, 2027-04-13</p>
+      <textarea id="holidayTextarea" rows="4" class="w-full border rounded-xl p-3 text-sm font-mono"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelHoliday" class="px-4 py-2 text-sm rounded-xl bg-gray-100">ยกเลิก</button>
+        <button id="btnSaveHoliday" class="px-4 py-2 text-sm rounded-xl bg-emerald-800 text-white font-semibold">บันทึกวันหยุด</button>
       </div>
     </div>
   </div>
@@ -389,6 +473,22 @@
       ...MAP_LAYOUT.br, ...MAP_LAYOUT.ar, ...MAP_LAYOUT.rk
     ];
 
+    const DEFAULT_HOLIDAYS = [
+      "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02",
+      "2027-04-13", "2027-04-14", "2027-04-15"
+    ];
+    let specialHolidays = new Set(DEFAULT_HOLIDAYS);
+
+    onValue(ref(db, "settings/specialHolidays"), (snap) => {
+      const val = snap.val();
+      if (Array.isArray(val)) {
+        specialHolidays = new Set(val.map(String));
+      } else if (val && typeof val === "object") {
+        specialHolidays = new Set(Object.values(val).map(String));
+      }
+      updateDateBadges();
+    });
+
     const FACILITY_INFO = {
       checkin: ["🏠 เช็กอิน / บ้านพัก", "จุดลงทะเบียนรับบัตรล็อค แนะนำจุดต่อไฟ กติกาการใช้เสียง (เงียบสงบหลัง 22.00 น.) และจุดพายเรือคายัค"],
       restroom: ["🚻 ห้องน้ำ ช-ญ", "ห้องน้ำรวมแยกชาย-หญิง ดูแลความสะอาดตลอดวัน อยู่ใกล้โซน B สนามหญ้าและทางเดินกลาง"],
@@ -420,10 +520,24 @@
       return `${y}-${m}-${d}`;
     }
 
+    function getBuyoutRateForDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const day = new Date(y, (m || 1) - 1, d || 1).getDay(); // 0=Sun, 5=Fri, 6=Sat
+      const isWeekend = day === 5 || day === 6;
+      const isHoliday = specialHolidays.has(dateStr);
+      return {
+        isHoliday,
+        isWeekend,
+        price: isHoliday ? 0 : (isWeekend ? 3000 : 2000),
+        label: isHoliday ? "วันหยุดพิเศษ (งดเหมาลาน)" : (isWeekend ? "เหมาลาน ศ.–ส. ฿3,000" : "เหมาลาน อา.–พฤ. ฿2,000"),
+      };
+    }
+
     let isAdmin = false;
     let tableMode = "grouped";
     let currentDate = toLocalDateStr(0);
     let currentBookings = {};
+    let currentBuyout = null;
     let selectedSlot = null;
     let lastInquiryText = "";
     let lastSummaryText = "";
@@ -431,6 +545,17 @@
 
     const dateInput = document.getElementById("bookingDate");
     dateInput.value = currentDate;
+
+    function updateDateBadges() {
+      const info = getBuyoutRateForDate(currentDate);
+      const badge = document.getElementById("dayPriceBadge");
+      badge.textContent = info.label;
+      badge.className = info.isHoliday
+        ? "text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800"
+        : info.isWeekend
+          ? "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-950"
+          : "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900";
+    }
 
     function getZoneName(slotId) {
       const k = slotId.toUpperCase();
@@ -491,11 +616,7 @@
     }
 
     function cleanCustomerKey(name = "") {
-      return name
-        .replace(/\s+/g, " ")
-        .replace(/^คุณ\s*/u, "")
-        .trim()
-        .toLowerCase();
+      return name.replace(/\s+/g, " ").replace(/^คุณ\s*/u, "").trim().toLowerCase();
     }
 
     function showGuestModal({ title, badgeText, badgeCls, desc, tip, inquiryText = "" }) {
@@ -524,6 +645,8 @@
     function renderGrid(containerId, slots) {
       const el = document.getElementById(containerId);
       el.innerHTML = "";
+      const isBuyout = Boolean(currentBuyout && currentBuyout.active);
+
       slots.forEach((slotId) => {
         const { raw } = lookupSlotEntry(currentBookings, slotId);
         const d = normalizeSlotData(raw);
@@ -532,7 +655,10 @@
         let cls = "bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700";
         let subText = "ว่าง";
 
-        if (isAdmin) {
+        if (isBuyout) {
+          cls = "bg-purple-700 hover:bg-purple-800 text-white border-purple-900";
+          subText = "เหมาลาน";
+        } else if (isAdmin) {
           if (hasDue) {
             cls = "bg-amber-400 hover:bg-amber-500 text-emerald-950 border-amber-600";
             subText = d.totalPrice ? `${formatBath(d.paidAmount)}/${formatBath(d.totalPrice)}` : (d.customer || `ค้าง ${d.balanceDue}`);
@@ -552,6 +678,17 @@
           <div class="text-[9px] opacity-90 leading-tight truncate">${subText}</div>
         `;
         btn.addEventListener("click", () => {
+          if (isBuyout) {
+            const who = currentBuyout.customer ? ` (${currentBuyout.customer})` : "";
+            showGuestModal({
+              title: `ล็อค ${slotId} • เหมาลานแล้ว`,
+              badgeText: "งดจองรายล็อค",
+              badgeCls: "bg-purple-100 text-purple-800",
+              desc: `วันที่ ${currentDate} ถูกจองเหมาลานทั้งลานแล้ว${who} จึงไม่สามารถจองล็อคแยกได้ครับ`,
+              tip: isAdmin ? "กดปุ่ม 'จัดการเหมาลาน' ที่แถบด้านบนหากต้องการแก้ไขหรือยกเลิกเหมาลาน" : "ลองเปลี่ยนวันที่เข้าพักเพื่อดูล็อคที่ว่างครับ",
+            });
+            return;
+          }
           if (!isAdmin) {
             const zName = getZoneName(slotId);
             showGuestModal({
@@ -573,106 +710,116 @@
     }
 
     function updateSummaryAndTable() {
+      const isBuyout = Boolean(currentBuyout && currentBuyout.active);
+
+      const banner = document.getElementById("buyoutBanner");
+      banner.classList.toggle("hidden", !isBuyout);
+      document.getElementById("btnManageBuyoutFromBanner").classList.toggle("hidden", !isAdmin);
+      if (isBuyout) {
+        document.getElementById("buyoutBannerDetail").textContent =
+          `${currentBuyout.customer || "ไม่ระบุชื่อ"} • ยอดเหมา ${formatBath(currentBuyout.totalPrice)} (จ่ายแล้ว ${formatBath(currentBuyout.paidAmount)}, ค้าง ${formatBath(currentBuyout.balanceDue)})`;
+      }
+      document.getElementById("guestBuyoutLegend").classList.toggle("hidden", !isBuyout);
+      document.getElementById("guestBuyoutLegend").classList.toggle("flex", isBuyout);
+
+      document.querySelectorAll(".zone-lock-badge").forEach((el) => {
+        if (!el.dataset.orig) el.dataset.orig = el.textContent;
+        el.textContent = isBuyout ? "🔒 เหมาลานแล้ว (จองไม่ได้)" : el.dataset.orig;
+        el.className = isBuyout
+          ? "zone-lock-badge text-xs font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full"
+          : "zone-lock-badge text-xs text-gray-500";
+      });
+
       let free = 0, booked = 0, paidSlots = 0, pendingSlots = 0;
       let sumTotal = 0, sumPaid = 0, sumDue = 0;
 
       const zoneSums = {
-        "โซนป่าสน": 0,
-        "โซน B สนามหญ้า": 0,
-        "โซน A จามจุรี": 0,
-        "โซน B ริมน้ำ": 0,
-        "โซน A ริมน้ำ": 0,
-        "มุมโขดหิน": 0,
+        "โซนป่าสน": 0, "โซน B สนามหญ้า": 0, "โซน A จามจุรี": 0,
+        "โซน B ริมน้ำ": 0, "โซน A ริมน้ำ": 0, "มุมโขดหิน": 0,
       };
 
       const rawRows = [];
       const groupedMap = new Map();
 
-      ALL_SLOTS.forEach((slotId) => {
-        const { raw } = lookupSlotEntry(currentBookings, slotId);
-        const d = normalizeSlotData(raw);
-        if (!d.booked) { free++; return; }
-        booked++;
-        if (d.balanceDue > 0) pendingSlots++; else paidSlots++;
+      if (isBuyout) {
+        booked = ALL_SLOTS.length;
+        sumTotal = Number(currentBuyout.totalPrice) || 0;
+        sumPaid = Number(currentBuyout.paidAmount) || 0;
+        sumDue = Number(currentBuyout.balanceDue) || 0;
+        rowsToRender = [];
+      } else {
+        ALL_SLOTS.forEach((slotId) => {
+          const { raw } = lookupSlotEntry(currentBookings, slotId);
+          const d = normalizeSlotData(raw);
+          if (!d.booked) { free++; return; }
+          booked++;
+          if (d.balanceDue > 0) pendingSlots++; else paidSlots++;
 
-        sumTotal += d.totalPrice;
-        sumPaid += d.paidAmount;
-        sumDue += d.balanceDue;
-        zoneSums[getZoneName(slotId)] += d.totalPrice;
+          sumTotal += d.totalPrice;
+          sumPaid += d.paidAmount;
+          sumDue += d.balanceDue;
+          zoneSums[getZoneName(slotId)] += d.totalPrice;
 
-        const displayName = (d.customer || d.note || "ไม่ระบุชื่อ").trim();
-        const isPlaceholderOnly = /^(เต็ม|หลุม)$/i.test(displayName) && d.totalPrice === 0 && d.paidAmount === 0 && d.balanceDue === 0;
-        const rowItem = {
-          slotId,
-          displayName,
-          detailText: [d.customer, d.pax, d.phone, d.note].filter(Boolean).join(" • "),
-          totalPrice: d.totalPrice,
-          paidAmount: d.paidAmount,
-          balanceDue: d.balanceDue,
-          isPlaceholderOnly,
-        };
-        rawRows.push(rowItem);
-
-        const groupKey = isPlaceholderOnly
-          ? `slot:${slotId}`
-          : (cleanCustomerKey(d.customer) ? `name:${cleanCustomerKey(d.customer)}` : `slot:${slotId}`);
-
-        if (!groupedMap.has(groupKey)) {
-          groupedMap.set(groupKey, {
-            slots: [slotId],
-            primarySlot: slotId,
-            displayName,
-            detailText: rowItem.detailText,
-            totalPrice: d.totalPrice,
-            paidAmount: d.paidAmount,
-            balanceDue: d.balanceDue,
+          const displayName = (d.customer || d.note || "ไม่ระบุชื่อ").trim();
+          const isPlaceholderOnly = /^(เต็ม|หลุม)$/i.test(displayName) && d.totalPrice === 0 && d.paidAmount === 0 && d.balanceDue === 0;
+          const rowItem = {
+            slotId, displayName,
+            detailText: [d.customer, d.pax, d.phone, d.note].filter(Boolean).join(" • "),
+            totalPrice: d.totalPrice, paidAmount: d.paidAmount, balanceDue: d.balanceDue,
             isPlaceholderOnly,
-          });
-        } else {
-          const g = groupedMap.get(groupKey);
-          g.slots.push(slotId);
-          g.totalPrice += d.totalPrice;
-          g.paidAmount += d.paidAmount;
-          g.balanceDue += d.balanceDue;
-          if (!g.detailText && rowItem.detailText) g.detailText = rowItem.detailText;
-        }
-      });
+          };
+          rawRows.push(rowItem);
+
+          const groupKey = isPlaceholderOnly
+            ? `slot:${slotId}`
+            : (cleanCustomerKey(d.customer) ? `name:${cleanCustomerKey(d.customer)}` : `slot:${slotId}`);
+
+          if (!groupedMap.has(groupKey)) {
+            groupedMap.set(groupKey, {
+              slots: [slotId], primarySlot: slotId, displayName, detailText: rowItem.detailText,
+              totalPrice: d.totalPrice, paidAmount: d.paidAmount, balanceDue: d.balanceDue, isPlaceholderOnly,
+            });
+          } else {
+            const g = groupedMap.get(groupKey);
+            g.slots.push(slotId);
+            g.totalPrice += d.totalPrice;
+            g.paidAmount += d.paidAmount;
+            g.balanceDue += d.balanceDue;
+            if (!g.detailText && rowItem.detailText) g.detailText = rowItem.detailText;
+          }
+        });
+      }
 
       const tbody = document.getElementById("adminBookingTableBody");
       tbody.innerHTML = "";
 
       let rowsToRender = [];
-      if (tableMode === "all") {
+      if (isBuyout) {
+        rowsToRender = [{
+          slotLabel: "เหมาทั้งลาน (47)",
+          editSlot: "__BUYOUT__",
+          nameText: currentBuyout.customer || "เหมาลาน",
+          totalPrice: sumTotal, paidAmount: sumPaid, balanceDue: sumDue,
+        }];
+      } else if (tableMode === "all") {
         rowsToRender = rawRows.map((r) => ({
-          slotLabel: r.slotId,
-          editSlot: r.slotId,
-          nameText: r.detailText || r.displayName,
-          totalPrice: r.totalPrice,
-          paidAmount: r.paidAmount,
-          balanceDue: r.balanceDue,
+          slotLabel: r.slotId, editSlot: r.slotId, nameText: r.detailText || r.displayName,
+          totalPrice: r.totalPrice, paidAmount: r.paidAmount, balanceDue: r.balanceDue,
         }));
       } else if (tableMode === "billing") {
         rowsToRender = rawRows
           .filter((r) => !r.isPlaceholderOnly && (r.totalPrice > 0 || r.paidAmount > 0 || r.balanceDue > 0))
           .map((r) => ({
-            slotLabel: r.slotId,
-            editSlot: r.slotId,
-            nameText: r.detailText || r.displayName,
-            totalPrice: r.totalPrice,
-            paidAmount: r.paidAmount,
-            balanceDue: r.balanceDue,
+            slotLabel: r.slotId, editSlot: r.slotId, nameText: r.detailText || r.displayName,
+            totalPrice: r.totalPrice, paidAmount: r.paidAmount, balanceDue: r.balanceDue,
           }));
       } else {
         rowsToRender = Array.from(groupedMap.values())
           .filter((g) => !g.isPlaceholderOnly)
           .sort((a, b) => b.balanceDue - a.balanceDue || b.totalPrice - a.totalPrice)
           .map((g) => ({
-            slotLabel: g.slots.join(", "),
-            editSlot: g.primarySlot,
-            nameText: g.detailText || g.displayName,
-            totalPrice: g.totalPrice,
-            paidAmount: g.paidAmount,
-            balanceDue: g.balanceDue,
+            slotLabel: g.slots.join(", "), editSlot: g.primarySlot, nameText: g.detailText || g.displayName,
+            totalPrice: g.totalPrice, paidAmount: g.paidAmount, balanceDue: g.balanceDue,
           }));
       }
 
@@ -693,9 +840,8 @@
           `;
           tbody.appendChild(tr);
         });
-
         tbody.querySelectorAll("[data-edit]").forEach((b) =>
-          b.addEventListener("click", () => openBookingModal(b.dataset.edit))
+          b.addEventListener("click", () => b.dataset.edit === "__BUYOUT__" ? openBuyoutModal() : openBookingModal(b.dataset.edit))
         );
       }
 
@@ -710,23 +856,23 @@
       document.getElementById("revPaid").textContent = formatBath(sumPaid);
       document.getElementById("revPending").textContent = formatBath(sumDue);
       document.getElementById("revAvg").textContent = formatBath(booked ? Math.round(sumTotal / booked) : 0);
-      document.getElementById("revSlotCount").textContent = booked;
+      document.getElementById("revSlotCount").textContent = isBuyout ? "เหมาลาน" : booked;
 
-      lastSummaryText =
-        `สายธารเพื่อนผึ้งแคมป์ (${currentDate})\n` +
-        `จอง ${booked}/47 ล็อค (ว่าง ${free})\n` +
-        `ยอดรวม: ${formatBath(sumTotal)} | รับแล้ว: ${formatBath(sumPaid)} | ค้าง: ${formatBath(sumDue)}`;
+      lastSummaryText = isBuyout
+        ? `สายธารเพื่อนผึ้งแคมป์ (${currentDate}) — เหมาลานทั้งลาน (${currentBuyout.customer || "-"})\nยอดเหมา: ${formatBath(sumTotal)} | รับแล้ว: ${formatBath(sumPaid)} | ค้าง: ${formatBath(sumDue)}`
+        : `สายธารเพื่อนผึ้งแคมป์ (${currentDate})\nจอง ${booked}/47 ล็อค (ว่าง ${free})\nยอดรวม: ${formatBath(sumTotal)} | รับแล้ว: ${formatBath(sumPaid)} | ค้าง: ${formatBath(sumDue)}`;
 
       document.getElementById("revByZone").innerHTML = Object.entries(zoneSums)
         .map(([z, sum]) => `
           <div class="bg-emerald-900/70 border border-emerald-800 rounded-xl p-2.5">
             <div class="text-emerald-200 truncate">${z}</div>
-            <div class="text-sm font-bold text-amber-300">${formatBath(sum)}</div>
+            <div class="text-sm font-bold text-amber-300">${isBuyout ? "เหมาลาน" : formatBath(sum)}</div>
           </div>
         `).join("");
     }
 
     function renderAll() {
+      updateDateBadges();
       renderGrid("map-ps-top", MAP_LAYOUT.psTop);
       renderGrid("map-ps-bottom", MAP_LAYOUT.psBottom);
       renderGrid("map-bg", MAP_LAYOUT.bg);
@@ -751,12 +897,8 @@
       const matchedPaths = [];
 
       const paths = [
-        `bookings/${dateStr}`,
-        `bookings/${altDate}`,
-        `bookings/${thaiDate}`,
-        `slots/${dateStr}`,
-        `reservations/${dateStr}`,
-        dateStr,
+        `bookings/${dateStr}`, `bookings/${altDate}`, `bookings/${thaiDate}`,
+        `slots/${dateStr}`, `reservations/${dateStr}`, dateStr,
       ];
 
       paths.forEach((p, idx) => {
@@ -764,7 +906,9 @@
           const val = snap.val();
           buckets[idx] = (val && typeof val === "object") ? val : {};
           if (val && Object.keys(val).length > 0 && !matchedPaths.includes(p)) matchedPaths.push(p);
-          currentBookings = Object.assign({}, buckets[5], buckets[4], buckets[3], buckets[2], buckets[1], buckets[0]);
+          const merged = Object.assign({}, buckets[5], buckets[4], buckets[3], buckets[2], buckets[1], buckets[0]);
+          currentBuyout = (merged._buyout && merged._buyout.active) ? merged._buyout : null;
+          currentBookings = merged;
           badge.textContent = "ซิงค์เรียลไทม์แล้ว";
           document.getElementById("matchedPathLabel").textContent =
             matchedPaths.length ? `แหล่งข้อมูล: ${matchedPaths.join(", ")}` : "ไม่พบข้อมูลในวันที่เลือก";
@@ -796,6 +940,98 @@
       });
     });
 
+    // Buyout Modal Logic
+    const buyoutTotalEl = document.getElementById("buyoutTotal");
+    const buyoutPaidEl = document.getElementById("buyoutPaid");
+    const buyoutDueEl = document.getElementById("buyoutDue");
+    function recalcBuyout() {
+      const t = Math.max(0, Number(buyoutTotalEl.value) || 0);
+      const p = Math.max(0, Number(buyoutPaidEl.value) || 0);
+      buyoutDueEl.value = Math.max(0, t - p);
+    }
+    buyoutTotalEl.addEventListener("input", recalcBuyout);
+    buyoutPaidEl.addEventListener("input", recalcBuyout);
+
+    function openBuyoutModal() {
+      const rate = getBuyoutRateForDate(currentDate);
+      const hasIndividualBookings = ALL_SLOTS.some((s) => normalizeSlotData(lookupSlotEntry(currentBookings, s).raw).booked);
+      const isAlreadyBuyout = Boolean(currentBuyout && currentBuyout.active);
+
+      document.getElementById("buyoutDateInfo").textContent = `วันที่ ${currentDate} • ${rate.label}`;
+      document.getElementById("buyoutHolidayAlert").classList.toggle("hidden", !rate.isHoliday || isAlreadyBuyout);
+
+      const conflictEl = document.getElementById("buyoutConflictAlert");
+      if (hasIndividualBookings && !isAlreadyBuyout) {
+        conflictEl.textContent = "⚠️ วันที่นี้มีการจองรายล็อคอยู่แล้ว หากต้องการเหมาลานให้คืนสถานะล็อคที่จองไว้ก่อนครับ";
+        conflictEl.classList.remove("hidden");
+      } else {
+        conflictEl.classList.add("hidden");
+      }
+
+      const canEdit = (!rate.isHoliday && !hasIndividualBookings) || isAlreadyBuyout;
+      document.getElementById("buyoutFormFields").classList.toggle("hidden", !canEdit);
+      document.getElementById("btnSaveBuyout").classList.toggle("hidden", !canEdit);
+      document.getElementById("btnCancelBuyout").classList.toggle("hidden", !isAlreadyBuyout);
+
+      document.getElementById("buyoutCustomer").value = currentBuyout?.customer || "";
+      buyoutTotalEl.value = currentBuyout?.totalPrice ?? rate.price;
+      buyoutPaidEl.value = currentBuyout?.paidAmount ?? "";
+      buyoutDueEl.value = currentBuyout?.balanceDue ?? rate.price;
+
+      document.getElementById("buyoutModal").classList.remove("hidden");
+    }
+
+    document.getElementById("btnBuyoutModal").addEventListener("click", openBuyoutModal);
+    document.getElementById("btnManageBuyoutFromBanner").addEventListener("click", openBuyoutModal);
+    document.getElementById("btnCloseBuyoutModal").addEventListener("click", () => document.getElementById("buyoutModal").classList.add("hidden"));
+    document.getElementById("btnCloseBuyout2").addEventListener("click", () => document.getElementById("buyoutModal").classList.add("hidden"));
+
+    document.getElementById("btnSaveBuyout").addEventListener("click", async () => {
+      const customer = document.getElementById("buyoutCustomer").value.trim();
+      const totalPrice = Math.max(0, Number(buyoutTotalEl.value) || 0);
+      const paidAmount = Math.max(0, Number(buyoutPaidEl.value) || 0);
+      const balanceDue = Math.max(0, Number(buyoutDueEl.value) || 0);
+      try {
+        await set(ref(db, `bookings/${currentDate}/_buyout`), {
+          active: true, customer, totalPrice, paidAmount, balanceDue, updatedAt: Date.now(),
+        });
+        document.getElementById("buyoutModal").classList.add("hidden");
+      } catch (err) {
+        alert(`บันทึกเหมาลานไม่สำเร็จ: ${err.message}`);
+      }
+    });
+
+    document.getElementById("btnCancelBuyout").addEventListener("click", async () => {
+      try {
+        await remove(ref(db, `bookings/${currentDate}/_buyout`));
+        document.getElementById("buyoutModal").classList.add("hidden");
+      } catch (err) {
+        alert(`ยกเลิกเหมาลานไม่สำเร็จ: ${err.message}`);
+      }
+    });
+
+    // Holidays Modal
+    document.getElementById("btnManageHolidays").addEventListener("click", () => {
+      document.getElementById("holidayTextarea").value = Array.from(specialHolidays).sort().join(", ");
+      document.getElementById("holidayModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseHoliday").addEventListener("click", () => document.getElementById("holidayModal").classList.add("hidden"));
+    document.getElementById("btnCancelHoliday").addEventListener("click", () => document.getElementById("holidayModal").classList.add("hidden"));
+    document.getElementById("btnSaveHoliday").addEventListener("click", async () => {
+      const list = document.getElementById("holidayTextarea").value
+        .split(/[\s,]+/)
+        .map((s) => s.trim())
+        .filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s));
+      try {
+        await set(ref(db, "settings/specialHolidays"), list);
+        specialHolidays = new Set(list);
+        renderAll();
+        document.getElementById("holidayModal").classList.add("hidden");
+      } catch (err) {
+        alert(`บันทึกวันหยุดไม่สำเร็จ: ${err.message}`);
+      }
+    });
+
     document.querySelectorAll(".quick-date").forEach((btn) => {
       btn.addEventListener("click", () => {
         const mode = btn.dataset.quickDate;
@@ -810,20 +1046,14 @@
         tableMode = btn.dataset.tableMode;
         document.querySelectorAll(".table-mode-btn").forEach((b) => {
           const active = b.dataset.tableMode === tableMode;
-          b.className = `table-mode-btn px-2.5 py-1 rounded-lg ${
-            active ? "bg-emerald-800 text-white font-semibold" : "bg-emerald-50 text-emerald-900"
-          }`;
+          b.className = `table-mode-btn px-2.5 py-1 rounded-lg ${active ? "bg-emerald-800 text-white font-semibold" : "bg-emerald-50 text-emerald-900"}`;
         });
         updateSummaryAndTable();
       });
     });
 
-    document.getElementById("btnToggleMap").addEventListener("click", () => {
-      document.getElementById("mapSectionWrap").classList.toggle("hidden");
-    });
-    document.getElementById("btnHideMap").addEventListener("click", () => {
-      document.getElementById("mapSectionWrap").classList.add("hidden");
-    });
+    document.getElementById("btnToggleMap").addEventListener("click", () => document.getElementById("mapSectionWrap").classList.toggle("hidden"));
+    document.getElementById("btnHideMap").addEventListener("click", () => document.getElementById("mapSectionWrap").classList.add("hidden"));
 
     const totalInput = document.getElementById("inputTotalPrice");
     const paidInput = document.getElementById("inputPaidAmount");
@@ -892,12 +1122,8 @@
     document.getElementById("btnAdminLock").addEventListener("click", () => setAdminMode(false));
 
     document.getElementById("btnCopySummary").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(lastSummaryText);
-        alert("คัดลอกสรุปยอดเรียบร้อยแล้วครับ");
-      } catch {
-        prompt("คัดลอกข้อความสรุปยอด:", lastSummaryText);
-      }
+      try { await navigator.clipboard.writeText(lastSummaryText); alert("คัดลอกสรุปยอดเรียบร้อยแล้วครับ"); }
+      catch { prompt("คัดลอกข้อความสรุปยอด:", lastSummaryText); }
     });
 
     document.getElementById("btnInspectDb").addEventListener("click", async () => {
@@ -907,31 +1133,17 @@
       try {
         const snap = await get(ref(db, "/"));
         const data = snap.val();
-        if (!data) {
-          box.textContent = "ฐานข้อมูลว่างเปล่า หรือ Rules ปิดการอ่าน";
-          return;
-        }
-        const keys = Object.keys(data);
-        const bookingsDates = data.bookings ? Object.keys(data.bookings) : [];
-        box.textContent = `โหนดชั้นบนสุด: ${keys.join(", ") || "-"}\nวันที่ใต้ bookings: ${bookingsDates.join(", ") || "-"}`;
-      } catch (err) {
-        box.textContent = `ตรวจไม่ได้: ${err.message}`;
-      }
+        if (!data) { box.textContent = "ฐานข้อมูลว่างเปล่า หรือ Rules ปิดการอ่าน"; return; }
+        box.textContent = `โหนดชั้นบนสุด: ${Object.keys(data).join(", ") || "-"}\nวันที่ใต้ bookings: ${data.bookings ? Object.keys(data.bookings).join(", ") : "-"}`;
+      } catch (err) { box.textContent = `ตรวจไม่ได้: ${err.message}`; }
     });
 
     document.getElementById("btnChangePin").addEventListener("click", async () => {
       const next = prompt("ตั้งรหัส PIN แอดมินใหม่ (4 หลัก):", adminPin);
       if (next && /^\d{4}$/.test(next)) {
-        try {
-          await set(ref(db, "settings/adminPin"), next);
-          adminPin = next;
-          alert("เปลี่ยน PIN และอัปเดตให้ทุกเครื่องเรียบร้อยแล้วครับ");
-        } catch (err) {
-          alert(`อัปเดต PIN ไม่สำเร็จ: ${err.message}`);
-        }
-      } else if (next !== null) {
-        alert("กรุณากรอกตัวเลข 4 หลักเท่านั้นครับ");
-      }
+        try { await set(ref(db, "settings/adminPin"), next); adminPin = next; alert("เปลี่ยน PIN เรียบร้อยแล้วครับ"); }
+        catch (err) { alert(`อัปเดต PIN ไม่สำเร็จ: ${err.message}`); }
+      } else if (next !== null) { alert("กรุณากรอกตัวเลข 4 หลักเท่านั้นครับ"); }
     });
 
     document.getElementById("btnCloseBookingModal").addEventListener("click", () => document.getElementById("bookingModal").classList.add("hidden"));
@@ -940,46 +1152,25 @@
     document.getElementById("btnSaveBooking").addEventListener("click", async () => {
       if (!selectedSlot) return;
       const { key } = lookupSlotEntry(currentBookings, selectedSlot);
-      const targetKey = key || selectedSlot;
-      const slotRef = ref(db, `bookings/${currentDate}/${targetKey}`);
+      const slotRef = ref(db, `bookings/${currentDate}/${key || selectedSlot}`);
       const customer = document.getElementById("inputCustomer").value.trim();
       const totalPrice = Math.max(0, Number(totalInput.value) || 0);
       const paidAmount = Math.max(0, Number(paidInput.value) || 0);
       const balanceDue = Math.max(0, Number(dueInput.value) || 0);
-
       let booked = document.getElementById("inputBooked").value === "booked";
       if (!booked && (customer || totalPrice > 0 || paidAmount > 0 || balanceDue > 0)) booked = true;
-
       try {
-        if (!booked) {
-          await remove(slotRef);
-        } else {
-          await update(slotRef, {
-            booked: true,
-            customer,
-            totalPrice,
-            price: totalPrice,
-            paidAmount,
-            balanceDue,
-            paymentStatus: balanceDue > 0 ? "deposit" : "paid",
-            updatedAt: Date.now(),
-          });
-        }
+        if (!booked) await remove(slotRef);
+        else await update(slotRef, { booked: true, customer, totalPrice, price: totalPrice, paidAmount, balanceDue, paymentStatus: balanceDue > 0 ? "deposit" : "paid", updatedAt: Date.now() });
         document.getElementById("bookingModal").classList.add("hidden");
-      } catch (err) {
-        alert(`บันทึกไม่สำเร็จ: ${err.message}`);
-      }
+      } catch (err) { alert(`บันทึกไม่สำเร็จ: ${err.message}`); }
     });
 
     document.getElementById("btnFreeSlot").addEventListener("click", async () => {
       if (!selectedSlot) return;
       const { key } = lookupSlotEntry(currentBookings, selectedSlot);
-      try {
-        await remove(ref(db, `bookings/${currentDate}/${key || selectedSlot}`));
-        document.getElementById("bookingModal").classList.add("hidden");
-      } catch (err) {
-        alert(`คืนสถานะว่างไม่สำเร็จ: ${err.message}`);
-      }
+      try { await remove(ref(db, `bookings/${currentDate}/${key || selectedSlot}`)); document.getElementById("bookingModal").classList.add("hidden"); }
+      catch (err) { alert(`คืนสถานะว่างไม่สำเร็จ: ${err.message}`); }
     });
 
     document.querySelectorAll(".info-btn").forEach((btn) => {
@@ -991,17 +1182,11 @@
 
     document.getElementById("btnCopyInquiry").addEventListener("click", async () => {
       if (!lastInquiryText) return;
-      try {
-        await navigator.clipboard.writeText(lastInquiryText);
-        alert("คัดลอกข้อความจองแล้วครับ นำไปวางในแชทเพจได้เลย");
-      } catch {
-        prompt("คัดลอกข้อความจอง:", lastInquiryText);
-      }
+      try { await navigator.clipboard.writeText(lastInquiryText); alert("คัดลอกข้อความจองแล้วครับ"); }
+      catch { prompt("คัดลอกข้อความจอง:", lastInquiryText); }
     });
 
-    document.getElementById("btnCloseInfo").addEventListener("click", () => {
-      document.getElementById("infoModal").classList.add("hidden");
-    });
+    document.getElementById("btnCloseInfo").addEventListener("click", () => document.getElementById("infoModal").classList.add("hidden"));
 
     subscribeDate(currentDate);
   </script>
