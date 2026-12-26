@@ -65,29 +65,50 @@
     }
     .slot-tile:active { transform: scale(0.96); }
 
-    /* 3x3 interactive hotspot grid aligned to Tent_For_Rent.JPEG poster */
+    /* Calibrated 3x3 interactive hotspot grid aligned to Tent_For_Rent.JPEG cards */
     .tent-hotspot-grid {
       position: absolute;
-      left: 3%;
-      right: 3%;
-      top: 24.5%;
-      bottom: 13.5%;
+      left: 7.4%;
+      right: 7.4%;
+      top: 29.2%;
+      bottom: 20.5%;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      gap: 6px;
+      column-gap: 2.2%;
+      row-gap: 1.6%;
     }
     .tent-hotspot {
+      position: relative;
       border-radius: 10px;
       border: 2px solid transparent;
       background: transparent;
       transition: background 0.15s ease, border-color 0.15s ease;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .tent-hotspot:hover,
     .tent-hotspot.active {
       background: rgba(251, 191, 36, 0.22);
       border-color: #f59e0b;
+    }
+    .tent-hotspot.sold-out {
+      background: rgba(15, 23, 42, 0.58);
+      border-color: rgba(244, 63, 94, 0.85);
+    }
+    .tent-sold-stamp {
+      background: #e11d48;
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(10px, 2.8vw, 14px);
+      padding: 2px 8px;
+      border-radius: 999px;
+      transform: rotate(-8deg);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      border: 1.5px solid #fff;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -446,12 +467,12 @@
     </section>
   </main>
 
-  <!-- Tent Rental Interactive Catalog Modal (No external tab jump!) -->
+  <!-- Tent Rental Interactive Catalog Modal -->
   <div id="tentRentalModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-2.5 sm:p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 bg-emerald-900 text-white flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
-          <h3 class="text-sm sm:text-base font-bold text-amber-300 truncate">🏕️ แตะรูปเต็นท์ที่สนใจเพื่อก๊อปข้อความ</h3>
+          <h3 class="text-sm sm:text-base font-bold text-amber-300 truncate">🏕️ เต็นท์เช่า วันที่ <span id="tentDateLabel">-</span></h3>
           <p class="text-[11px] text-emerald-200 truncate">รวมค่าเข้าพัก 2 ท่าน + ที่นอน, โต๊ะ 1, เก้าอี้ 2, พัดลม 1, ปลั๊กพ่วง</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -463,7 +484,7 @@
       </div>
 
       <div class="p-3 overflow-y-auto space-y-3">
-        <!-- Poster with 3x3 interactive hotspots -->
+        <!-- Poster with calibrated 3x3 interactive hotspots -->
         <div class="relative rounded-xl overflow-hidden border border-emerald-200 bg-slate-100 select-none">
           <img
             src="./Tent_For_Rent.JPEG"
@@ -485,9 +506,11 @@
           </button>
         </div>
 
-        <!-- Compact text chips fallback -->
-        <details class="text-xs">
-          <summary class="cursor-pointer font-semibold text-emerald-900 py-1">หรือแตะเลือกรายชื่อรุ่นด้านล่าง</summary>
+        <!-- Tent list (guests can pick available tents; admins can also toggle ว่าง/หมด) -->
+        <details open class="text-xs">
+          <summary class="cursor-pointer font-semibold text-emerald-900 py-1">
+            รายการเต็นท์เช่า <span id="tentAdminHint" class="hidden text-rose-600 font-bold">(โหมดแอดมิน: กด "หมด" เพื่อทำเครื่องหมายหมดในวันที่เลือก)</span>
+          </summary>
           <div id="tentListButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-1.5"></div>
         </details>
       </div>
@@ -501,7 +524,7 @@
     </div>
   </div>
 
-  <!-- In-Page Image Lightbox (Has explicit close button, never leaves app) -->
+  <!-- In-Page Image Lightbox -->
   <div id="lightboxModal" class="hidden fixed inset-0 bg-black/85 z-[60] flex flex-col items-center justify-center p-3">
     <div class="w-full max-w-2xl flex items-center justify-between text-white mb-2 px-1">
       <span id="lightboxTitle" class="text-sm font-semibold truncate"></span>
@@ -674,17 +697,16 @@
     const app = initializeApp({ databaseURL: DB_URL });
     const db = getDatabase(app);
 
-    // Order matches the 3x3 poster layout top-left to bottom-right
     const TENT_RENTALS = [
-      { name: "เต็นท์กระโจมใหญ่ Canvas Bell", price: 700 },
-      { name: "เต็นท์ Coleman 2-Room Darkroom", price: 700 },
-      { name: "เต็นท์กระโจมเล็ก Tomount", price: 600 },
-      { name: "เต็นท์ Coleman สีเขียว", price: 600 },
-      { name: "เต็นท์ Coleman 270 Master Series", price: 600 },
-      { name: "เต็นท์ Vidalido PoonSan M (ตัวฮิต)", price: 600 },
-      { name: "เต็นท์ Cabin สีน้ำเงิน", price: 600 },
-      { name: "เต็นท์ Cabin สีส้ม", price: 600 },
-      { name: "เต็นท์ Eskimo-III", price: 500 },
+      { id: "canvas_bell", name: "เต็นท์กระโจมใหญ่ Canvas Bell", price: 700 },
+      { id: "coleman_2room", name: "เต็นท์ Coleman 2-Room Darkroom", price: 700 },
+      { id: "tomount_bell", name: "เต็นท์กระโจมเล็ก Tomount", price: 600 },
+      { id: "coleman_green", name: "เต็นท์ Coleman สีเขียว", price: 600 },
+      { id: "coleman_270", name: "เต็นท์ Coleman 270 Master Series", price: 600 },
+      { id: "vidalido_poonsan", name: "เต็นท์ Vidalido PoonSan M (ตัวฮิต)", price: 600 },
+      { id: "cabin_blue", name: "เต็นท์ Cabin สีน้ำเงิน", price: 600 },
+      { id: "cabin_orange", name: "เต็นท์ Cabin สีส้ม", price: 600 },
+      { id: "eskimo_3", name: "เต็นท์ Eskimo-III", price: 500 },
     ];
 
     const MAP_LAYOUT = {
@@ -807,8 +829,9 @@
     let currentDate = toLocalDateStr(0);
     let currentBookings = {};
     let currentBuyout = null;
+    let currentTentSoldOut = {};
     let selectedSlot = null;
-    let selectedTent = null;
+    let selectedTentId = null;
     let lastInquiryText = "";
     let lastSummaryText = "";
     let lastGuestSummaryText = "";
@@ -827,42 +850,106 @@
       el.addEventListener("click", () => openLightbox(el.dataset.lightboxSrc, el.dataset.lightboxTitle || ""))
     );
 
-    function selectTent(idx) {
-      const item = TENT_RENTALS[idx];
-      if (!item) return;
-      selectedTent = item;
-      document.querySelectorAll(".tent-hotspot").forEach((b, i) => b.classList.toggle("active", i === idx));
-      document.getElementById("selectedTentLabel").textContent = `${item.name} • ฿${item.price} (รวม 2 ท่าน)`;
-      document.getElementById("tentCopyToast").textContent = "";
+    async function toggleTentSoldOut(tentId) {
+      if (!isAdmin) return;
+      const nextState = !Boolean(currentTentSoldOut[tentId]);
+      const targetRef = ref(db, `bookings/${currentDate}/_tentSoldOut/${tentId}`);
+      try {
+        if (nextState) await set(targetRef, true);
+        else await remove(targetRef);
+        document.getElementById("tentCopyToast").textContent = nextState ? "ทำเครื่องหมาย 'หมด' แล้ว" : "คืนสถานะ 'ว่าง' แล้ว";
+      } catch (err) {
+        alert(`อัปเดตสถานะเต็นท์ไม่สำเร็จ: ${err.message}`);
+      }
     }
 
-    function buildTentInteractiveUI() {
+    function renderTentUI() {
+      document.getElementById("tentDateLabel").textContent = currentDate;
+      document.getElementById("tentAdminHint").classList.toggle("hidden", !isAdmin);
+
       const grid = document.getElementById("tentHotspotGrid");
       const listWrap = document.getElementById("tentListButtons");
       grid.innerHTML = "";
       listWrap.innerHTML = "";
 
-      TENT_RENTALS.forEach((t, idx) => {
+      const selectedItem = TENT_RENTALS.find((t) => t.id === selectedTentId);
+      const selectedSoldOut = selectedItem ? Boolean(currentTentSoldOut[selectedItem.id]) : false;
+      const labelEl = document.getElementById("selectedTentLabel");
+      const copyBtn = document.getElementById("btnCopySelectedTent");
+
+      if (!selectedItem) {
+        labelEl.textContent = "ยังไม่ได้แตะเลือกรุ่นบนรูป";
+        copyBtn.disabled = false;
+        copyBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      } else if (selectedSoldOut) {
+        labelEl.textContent = `${selectedItem.name} • หมดแล้ววันนี้`;
+        copyBtn.disabled = true;
+        copyBtn.classList.add("opacity-50", "cursor-not-allowed");
+      } else {
+        labelEl.textContent = `${selectedItem.name} • ฿${selectedItem.price} (รวม 2 ท่าน)`;
+        copyBtn.disabled = false;
+        copyBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      }
+
+      TENT_RENTALS.forEach((t) => {
+        const isSoldOut = Boolean(currentTentSoldOut[t.id]);
+        const isActive = selectedTentId === t.id;
+
         const spot = document.createElement("button");
         spot.type = "button";
-        spot.className = "tent-hotspot";
-        spot.title = `${t.name} ฿${t.price}`;
-        spot.addEventListener("click", () => selectTent(idx));
+        spot.className = `tent-hotspot ${isActive ? "active" : ""} ${isSoldOut ? "sold-out" : ""}`;
+        spot.title = `${t.name} ${isSoldOut ? "(หมดแล้ว)" : `฿${t.price}`}`;
+        if (isSoldOut) {
+          spot.innerHTML = `<span class="tent-sold-stamp">หมดแล้ว</span>`;
+        }
+        spot.addEventListener("click", () => {
+          selectedTentId = t.id;
+          document.getElementById("tentCopyToast").textContent = isSoldOut
+            ? "รุ่นนี้หมดสำหรับวันที่เลือกครับ"
+            : "";
+          renderTentUI();
+        });
         grid.appendChild(spot);
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "text-left px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 flex items-center justify-between gap-2";
-        btn.innerHTML = `<span class="font-medium text-emerald-950 truncate">${t.name}</span><span class="font-bold text-emerald-800 shrink-0">฿${t.price}</span>`;
-        btn.addEventListener("click", () => selectTent(idx));
-        listWrap.appendChild(btn);
+        const row = document.createElement("div");
+        row.className = `px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${
+          isSoldOut ? "border-rose-200 bg-rose-50/70" : "border-emerald-200 bg-emerald-50/70"
+        }`;
+
+        const pickBtn = document.createElement("button");
+        pickBtn.type = "button";
+        pickBtn.className = "text-left flex-1 min-w-0 flex items-center justify-between gap-2";
+        pickBtn.innerHTML = `
+          <span class="font-medium ${isSoldOut ? "line-through text-rose-800" : "text-emerald-950"} truncate">${t.name}</span>
+          <span class="font-bold ${isSoldOut ? "text-rose-600" : "text-emerald-800"} shrink-0">${isSoldOut ? "หมด" : `฿${t.price}`}</span>
+        `;
+        pickBtn.addEventListener("click", () => {
+          selectedTentId = t.id;
+          document.getElementById("tentCopyToast").textContent = isSoldOut ? "รุ่นนี้หมดสำหรับวันที่เลือกครับ" : "";
+          renderTentUI();
+        });
+        row.appendChild(pickBtn);
+
+        if (isAdmin) {
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = `text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0 ${
+            isSoldOut ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"
+          }`;
+          toggleBtn.textContent = isSoldOut ? "ตั้งว่าง" : "ตั้งหมด";
+          toggleBtn.addEventListener("click", () => toggleTentSoldOut(t.id));
+          row.appendChild(toggleBtn);
+        }
+
+        listWrap.appendChild(row);
       });
     }
-    buildTentInteractiveUI();
 
     document.getElementById("btnCopySelectedTent").addEventListener("click", async () => {
-      const msg = selectedTent
-        ? `สนใจเช่าเต็นท์ สายธารเพื่อนผึ้งแคมป์ วันที่ ${currentDate} รุ่น: ${selectedTent.name} (฿${selectedTent.price} รวมค่าเข้าพัก 2 ท่าน + อุปกรณ์ครบชุด) ครับ`
+      const item = TENT_RENTALS.find((t) => t.id === selectedTentId);
+      if (item && currentTentSoldOut[item.id]) return;
+      const msg = item
+        ? `สนใจเช่าเต็นท์ สายธารเพื่อนผึ้งแคมป์ วันที่ ${currentDate} รุ่น: ${item.name} (฿${item.price} รวมค่าเข้าพัก 2 ท่าน + อุปกรณ์ครบชุด) ครับ`
         : `สนใจเช่าเต็นท์พร้อมอุปกรณ์ สายธารเพื่อนผึ้งแคมป์ วันที่ ${currentDate} ครับ (รวมค่าเข้าพัก 2 ท่าน + ที่นอน, โต๊ะ, เก้าอี้, พัดลม, ปลั๊กพ่วง)`;
       try { await navigator.clipboard.writeText(msg); }
       catch { prompt("คัดลอกข้อความ:", msg); }
@@ -974,6 +1061,11 @@
         lines.push(...bookedZones);
       } else {
         lines.push(`ล็อคที่จองแล้ว: ยังไม่มี (ว่างทั้งลาน)`);
+      }
+
+      const soldOutTents = TENT_RENTALS.filter((t) => Boolean(currentTentSoldOut[t.id])).map((t) => t.name);
+      if (soldOutTents.length > 0) {
+        lines.push(`เต็นท์เช่าที่หมดวันนี้: ${soldOutTents.join(", ")}`);
       }
 
       lines.push(`เช็กผังลานและจองได้ที่: ${pageUrl}`);
@@ -1259,6 +1351,7 @@
       renderGrid("map-br", MAP_LAYOUT.br);
       renderGrid("map-ar", MAP_LAYOUT.ar);
       renderGrid("map-rk", MAP_LAYOUT.rk);
+      renderTentUI();
       updateSummaryAndTable();
     }
 
@@ -1286,6 +1379,7 @@
           if (val && Object.keys(val).length > 0 && !matchedPaths.includes(p)) matchedPaths.push(p);
           const merged = Object.assign({}, buckets[5], buckets[4], buckets[3], buckets[2], buckets[1], buckets[0]);
           currentBuyout = (merged._buyout && merged._buyout.active) ? merged._buyout : null;
+          currentTentSoldOut = (merged._tentSoldOut && typeof merged._tentSoldOut === "object") ? merged._tentSoldOut : {};
           currentBookings = merged;
           badge.textContent = "ซิงค์เรียลไทม์แล้ว";
           document.getElementById("matchedPathLabel").textContent =
@@ -1433,6 +1527,7 @@
 
     document.getElementById("btnOpenTentRental").addEventListener("click", () => {
       document.getElementById("tentCopyToast").textContent = "";
+      renderTentUI();
       document.getElementById("tentRentalModal").classList.remove("hidden");
     });
     document.getElementById("btnZoomTentPoster").addEventListener("click", () =>
