@@ -155,6 +155,9 @@
       <button type="button" id="btnToggleMap" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-300">
         🗺️ ดูรูปแผนที่
       </button>
+      <button type="button" id="btnOpenTentRental" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-800 shadow-sm">
+        🏕️ เต็นท์เช่า
+      </button>
       <a href="#zone-bg" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-900">🌱 B สนามหญ้า</a>
       <a href="#zone-riverside" class="shrink-0 px-3 py-1.5 rounded-xl bg-sky-50 text-sky-900">🌊 B ริมน้ำ</a>
       <a href="#zone-rk" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-950">🪨 มุมโขดหิน</a>
@@ -420,6 +423,44 @@
     </section>
   </main>
 
+  <!-- Tent Rental Catalog Modal -->
+  <div id="tentRentalModal" class="hidden fixed inset-0 bg-black/65 z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-amber-300">🏕️ รายการเต็นท์เช่าพร้อมอุปกรณ์ครบชุด</h3>
+          <p class="text-[11px] text-emerald-200">รวมค่าเข้าพัก 2 ท่าน + ที่นอน, โต๊ะ 1, เก้าอี้ 2, พัดลม 1, ปลั๊กพ่วง</p>
+        </div>
+        <button id="btnCloseTentModal" class="text-emerald-100 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <a href="./Tent_For_Rent.JPEG" target="_blank" class="block rounded-xl overflow-hidden border border-emerald-200 bg-slate-50">
+          <img
+            src="./Tent_For_Rent.JPEG"
+            alt="ตารางราคาเช่าเต็นท์ สายธารเพื่อนผึ้งแคมป์"
+            class="w-full h-auto object-contain"
+            onerror="this.parentElement.classList.add('hidden')"
+          />
+        </a>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-emerald-950">แตะเลือกรุ่นเพื่อก๊อปข้อความส่งแชทเพจ:</div>
+          <div id="tentListButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-emerald-50 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button id="btnCopyTentAll" class="px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold">
+          📋 ก๊อปข้อความสอบถามเต็นท์เช่า
+        </button>
+        <button id="btnCloseTentModal2" class="px-4 py-2 text-sm rounded-xl bg-emerald-800 text-white font-medium">
+          ปิด
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Guest Slot / Facility Info Modal (Supports Image Preview) -->
   <div id="infoModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
@@ -579,6 +620,18 @@
     const DB_URL = "https://saithan-camp-default-rtdb.firebaseio.com/";
     const app = initializeApp({ databaseURL: DB_URL });
     const db = getDatabase(app);
+
+    const TENT_RENTALS = [
+      { name: "เต็นท์กระโจมใหญ่ Canvas Bell", price: 700 },
+      { name: "เต็นท์ Coleman 2-Room Darkroom", price: 700 },
+      { name: "เต็นท์กระโจมเล็ก Tomount", price: 600 },
+      { name: "เต็นท์ Coleman สีเขียว", price: 600 },
+      { name: "เต็นท์ Coleman 270 Master Series", price: 600 },
+      { name: "เต็นท์ Vidalido PoonSan M (ตัวฮิต)", price: 600 },
+      { name: "เต็นท์ Cabin สีน้ำเงิน", price: 600 },
+      { name: "เต็นท์ Cabin สีส้ม", price: 600 },
+      { name: "เต็นท์ Eskimo-III", price: 500 },
+    ];
 
     const MAP_LAYOUT = {
       psTop: ["PS1", "PS2", "PS3", "PS9", "PS10"],
@@ -856,6 +909,24 @@
       document.getElementById("btnCopyInquiry").classList.toggle("hidden", !inquiryText);
       document.getElementById("infoModal").classList.remove("hidden");
     }
+
+    function renderTentList() {
+      const wrap = document.getElementById("tentListButtons");
+      wrap.innerHTML = "";
+      TENT_RENTALS.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "text-left px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 flex items-center justify-between gap-2 transition";
+        btn.innerHTML = `<span class="font-medium text-emerald-950 truncate">${t.name}</span><span class="font-bold text-emerald-800 shrink-0">฿${t.price}</span>`;
+        btn.addEventListener("click", async () => {
+          const text = `สนใจเช่าเต็นท์ สายธารเพื่อนผึ้งแคมป์ วันที่ ${currentDate} รุ่น: ${t.name} (ราคา ฿${t.price} รวมค่าเข้าพัก 2 ท่าน + อุปกรณ์ครบชุด) ครับ`;
+          try { await navigator.clipboard.writeText(text); alert(`คัดลอกข้อความ "${t.name}" แล้วครับ`); }
+          catch { prompt("คัดลอกข้อความ:", text); }
+        });
+        wrap.appendChild(btn);
+      });
+    }
+    renderTentList();
 
     function renderGrid(containerId, slots) {
       const el = document.getElementById(containerId);
@@ -1270,6 +1341,15 @@
 
     document.getElementById("btnToggleMap").addEventListener("click", () => document.getElementById("mapSectionWrap").classList.toggle("hidden"));
     document.getElementById("btnHideMap").addEventListener("click", () => document.getElementById("mapSectionWrap").classList.add("hidden"));
+
+    document.getElementById("btnOpenTentRental").addEventListener("click", () => document.getElementById("tentRentalModal").classList.remove("hidden"));
+    document.getElementById("btnCloseTentModal").addEventListener("click", () => document.getElementById("tentRentalModal").classList.add("hidden"));
+    document.getElementById("btnCloseTentModal2").addEventListener("click", () => document.getElementById("tentRentalModal").classList.add("hidden"));
+    document.getElementById("btnCopyTentAll").addEventListener("click", async () => {
+      const text = `สนใจเช่าเต็นท์พร้อมอุปกรณ์ สายธารเพื่อนผึ้งแคมป์ วันที่ ${currentDate} ครับ (รวมค่าเข้าพัก 2 ท่าน + ที่นอน, โต๊ะ, เก้าอี้, พัดลม, ปลั๊กพ่วง)`;
+      try { await navigator.clipboard.writeText(text); alert("คัดลอกข้อความสอบถามเต็นท์เช่าแล้วครับ"); }
+      catch { prompt("คัดลอกข้อความ:", text); }
+    });
 
     const totalInput = document.getElementById("inputTotalPrice");
     const paidInput = document.getElementById("inputPaidAmount");
